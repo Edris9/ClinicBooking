@@ -1,9 +1,8 @@
 ﻿@page "/Appointments"
 @inject HttpClient Http
+@inject IJSRuntime JS
 @using ClinicBooking.Client.Models
 @using System.Net.Http.Json
-
-
 
 <PageTitle>Appointments</PageTitle>
 
@@ -83,13 +82,32 @@ else
         <label for="reason" class="form-label">Anledning</label>
         <InputText id="reason" class="form-control" @bind-Value="newAppointment.Reason" />
     </div>
+
+    <!-- Anteckningar med mikrofonikon inuti rutan -->
     <div class="mb-3">
         <label for="notes" class="form-label">Anteckningar</label>
-        <InputTextArea id="notes" class="form-control" @bind-Value="newAppointment.Notes" />
+        <div class="position-relative">
+            <InputTextArea id="notes" class="form-control pe-5" rows="3" @bind-Value="newAppointment.Notes" />
+
+            <button type="button"
+                    class="btn btn-link position-absolute top-0 end-0 mt-1 me-1 p-1 @(isListening ? "text-danger" : "text-secondary")"
+                    title="Tala in anteckning"
+                    @onclick="StartVoiceInput">
+                <!-- SVG Mikrofon-ikon -->
+                <svg xmlns="http://w3.org" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                    <path d="M3.5 6.5A.5.5 0 0 1 4 7v1a4 4 0 0 0 8 0V7a.5.5 0 0 1 1 0v1a5 5 0 0 1-4.5 4.975V15h3a.5.5 0 0 1 0 1h-7a.5.5 0 0 1 0-1h3v-2.025A5 5 0 0 1 3 8V7a.5.5 0 0 1 .5-.5z" />
+                    <path d="M10 8a2 2 0 1 1-4 0V3a2 2 0 1 1 4 0v5zM8 0a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V3a3 3 0 0 0-3-3z" />
+                </svg>
+            </button>
+        </div>
+        @if (isListening)
+        {
+            <small class="text-danger">Lyssnar... Tala nu.</small>
+        }
     </div>
+
     <button type="submit" class="btn btn-success">Spara</button>
 </EditForm>
-
 
 @code {
     private List<AppointmentDto>? appointments;
@@ -98,6 +116,7 @@ else
 
     private AppointmentDto newAppointment = new() { ScheduledAt = DateTime.Today.AddDays(1).AddHours(9) };
     private int? editingId;
+    private bool isListening = false;
 
     protected override async Task OnInitializedAsync()
     {
@@ -146,5 +165,23 @@ else
             Reason = a.Reason,
             Notes = a.Notes
         };
+    }
+
+    // --- Röstinmatning ---
+    private async Task StartVoiceInput()
+    {
+        
+    }
+
+    [JSInvokable]
+    public void OnSpeechRecognized(string text)
+    {
+     
+    }
+
+    [JSInvokable]
+    public void OnSpeechEnded()
+    {
+        
     }
 }
