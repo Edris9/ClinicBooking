@@ -22,6 +22,16 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		start.ps1 = start.ps1
 	EndProjectSection
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{827E0CD3-B72D-47B6-A68D-7590B98EB39B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClinicBooking.SharedKernel", "src\ClinicBooking.SharedKernel\ClinicBooking.SharedKernel.csproj", "{3346F259-B82E-4EB0-A220-7C6931F26054}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClinicBooking.Web", "src\ClinicBooking.Web\ClinicBooking.Web.csproj", "{95CF3C9D-A190-46C2-83A9-BDAF7EA2DFC8}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ClinicBooking.Domain.Tests", "tests\ClinicBooking.Domain.Tests\ClinicBooking.Domain.Tests.csproj", "{93D2E564-226F-4125-B535-22B21B254395}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -56,9 +66,26 @@ Global
 		{273FD456-C322-4427-A617-4D43051C21F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{273FD456-C322-4427-A617-4D43051C21F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{273FD456-C322-4427-A617-4D43051C21F4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3346F259-B82E-4EB0-A220-7C6931F26054}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3346F259-B82E-4EB0-A220-7C6931F26054}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3346F259-B82E-4EB0-A220-7C6931F26054}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3346F259-B82E-4EB0-A220-7C6931F26054}.Release|Any CPU.Build.0 = Release|Any CPU
+		{95CF3C9D-A190-46C2-83A9-BDAF7EA2DFC8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{95CF3C9D-A190-46C2-83A9-BDAF7EA2DFC8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{95CF3C9D-A190-46C2-83A9-BDAF7EA2DFC8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{95CF3C9D-A190-46C2-83A9-BDAF7EA2DFC8}.Release|Any CPU.Build.0 = Release|Any CPU
+		{93D2E564-226F-4125-B535-22B21B254395}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{93D2E564-226F-4125-B535-22B21B254395}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{93D2E564-226F-4125-B535-22B21B254395}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{93D2E564-226F-4125-B535-22B21B254395}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{3346F259-B82E-4EB0-A220-7C6931F26054} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{95CF3C9D-A190-46C2-83A9-BDAF7EA2DFC8} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{93D2E564-226F-4125-B535-22B21B254395} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {80A4AB91-4309-4CC3-94A1-ACC43E1DB96B}

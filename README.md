@@ -1,59 +1,56 @@
 # ClinicBooking
 
-[![CI](https://github.com/Edris9/ClinicBooking/actions/workflows/ci.yml/badge.svg)](https://github.com/Edris9/ClinicBooking/actions/workflows/ci.yml)
+Ett lokalt studentprojekt f√∂r en journalapp i C#, Blazor Server och MudBlazor.
+Appen anv√§nder endast p√•hittad testdata. Riktiga patientdata f√•r inte anv√§ndas f√∂rr√§n
+beh√∂righetsbed√∂mning enligt patientdatalagen, GDPR och MDR √§r genomf√∂rd.
 
-# ClinicBooking API
+## L√∂sning
 
-Ett ASP.NET Core Web API byggt med Clean Architecture fˆr hantering av klinikbokningar.
+- `ClinicBooking.sln` inneh√•ller den befintliga bokningsl√∂sningen och de nya journalprojekten.
 
-## Tekniker
+## Teknik
 
-- **ASP.NET Core 8** ó Web API
-- **Clean Architecture** ó 4 lager (Domain, Application, Infrastructure, API)
-- **CQRS + MediatR** ó Commands och Queries separerade
-- **Entity Framework Core** ó SQL Server databas
-- **AutoMapper** ó mappning mellan entiteter och DTOs
-- **JWT Bearer** ó autentisering och auktorisering
-- **Swagger** ó API-dokumentation
+- .NET 8
+- Blazor Server med Interactive Server
+- MudBlazor
+- Central paketversionering via `Directory.Packages.props`
+- SharedKernel med Result, paginering och gemensamma basklasser
+- P√•b√∂rjat dom√§nlager med identitetsvalidering, signering och versionshanterade diagnoser och l√§kemedel
+
+## Starta det p√•b√∂rjade webbskalet
+
+```powershell
+dotnet restore ClinicBooking.sln
+dotnet build ClinicBooking.sln
+dotnet run --project src\ClinicBooking.Web\ClinicBooking.Web.csproj
+```
+
+√ñppna appen p√• `http://127.0.0.1:5036`. Webappen lyssnar endast lokalt.
 
 ## Projektstruktur
 
-```
-ClinicBooking.Domain         # Entiteter, Interfaces, Enums
-ClinicBooking.Application    # Commands, Queries, Handlers, DTOs
-ClinicBooking.Infrastructure # DbContext, Repositories, JWT-tj‰nst
-ClinicBooking.API            # Controllers, Program.cs
-```
-
-## Entiteter
-
-- **Doctor** ó tillhˆr en Department, har mÂnga Appointments
-- **Patient** ó har mÂnga Appointments
-- **Appointment** ó kopplar Doctor och Patient
-- **Department** ó har mÂnga Doctors
-- **User** ó fˆr inloggning med roller (Admin, Doctor, Patient)
-
-## Kom igÂng
-
-```bash
-git clone <repo-url>
-cd ClinicBooking
-dotnet restore
-dotnet ef database update --project ClinicBooking.Infrastructure --startup-project ClinicBooking.API
-dotnet run --project ClinicBooking.API
+```text
+src/
+  ClinicBooking.SharedKernel/
+  ClinicBooking.Web/
+ClinicBooking.Domain/
+ClinicBooking.Application/
+ClinicBooking.Infrastructure/
+ClinicBooking.API/
+tests/
 ```
 
-÷ppna Swagger: `http://localhost:5277/swagger`
+## Utvecklingsstatus
 
-## Endpoints
+Fas 1 inneh√•ller SharedKernel och ett Blazor Server-skal. Fas 2 √§r p√•b√∂rjad
+men inte klar: √∂vriga dom√§nentiteter och hantering av reservnummer √•terst√•r.
+Separata journaldatabaser, inloggning och journalfunktioner √§r inte implementerade.
+Python anv√§nds inte av webbskalet och AI-integrering √§r uppskjuten.
+Webbskalet saknar inloggning och f√•r inte anv√§ndas med patientdata.
 
-| Metod | Endpoint | Beskrivning |
-|-------|----------|-------------|
-| POST | /api/Auth/Register | Skapa konto |
-| POST | /api/Auth/login | Logga in, fÂ JWT-token |
-| POST | /api/Doctors | Skapa l‰kare |
-| GET | /api/Doctors | H‰mta alla l‰kare |
-| POST | /api/Patients | Skapa patient |
-| GET | /api/Patients | H‰mta alla patienter |
-| POST | /api/Appointments | Boka tid |
-| GET | /api/Appointments/{id} | H‰mta bokning |
+## Designbeslut
+
+De befintliga bokningsprojekten och deras heltals-ID beh√•lls. En kompatibel
+koppling till GUID-baserade journalpatienter m√•ste utformas innan migrering.
+Inst√§llningarna under `src` p√•verkar bara de nya projekten och √§ndrar inte den
+befintliga l√∂sningens paketversioner eller varningsniv√•.
