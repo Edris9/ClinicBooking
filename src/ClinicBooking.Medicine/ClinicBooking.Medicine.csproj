@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\..\ClinicBooking.Domain\ClinicBooking.Domain.csproj" />
+    <ProjectReference Include="..\ClinicBooking.SharedKernel\ClinicBooking.SharedKernel.csproj" />
+  </ItemGroup>
+</Project>

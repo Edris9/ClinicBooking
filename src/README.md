@@ -5,6 +5,7 @@ Innehåller nya kompletterande projekt i ClinicBooking-lösningen.
 ## Innehåll
 - ClinicBooking.SharedKernel: gemensamma basklasser och Result/paginering.
 - ClinicBooking.Web: Blazor Server-gränssnittet.
+- ClinicBooking.Medicine: tomt projektskal för senare medicin- och AI-tjänster.
 - Directory.Build.props och Directory.Packages.props: gemensamma bygg- och paketinställningar.
 
 ## Hur den används

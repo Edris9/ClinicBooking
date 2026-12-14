@@ -13,6 +13,6 @@ Application refererar Domain; journalreglerna finns i namnrymden `ClinicBooking.
 Refererar SharedKernel; används av Application och Infrastructure.
 ## Designbeslut
 Befintliga heltalsnycklar och patientens koppling till bokningar behålls.
-GUID-koppling till journaldatabasen kräver en kompatibel design och migration.
+Journalpatienten är en separat GUID-baserad entitet utan koppling till bokningspatienten.
 ## Status
-◻ Fas 2 pågår.
+◻ Domänobjekten finns; databaslagring tillkommer i Fas 3.

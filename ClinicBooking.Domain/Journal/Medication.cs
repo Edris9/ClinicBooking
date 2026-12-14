@@ -10,7 +10,7 @@ public enum MedicationStatus
 }
 
 /// <summary>Medication order whose clinical content is immutable after creation.</summary>
-public sealed class Medication : ClinicalRecord
+public sealed class Medication : ClinicalRecord<Medication>
 {
     private Medication(Guid patientId, Guid? visitId, string atcCode, string substance, string drugName,
         string strength, string form, string dose, string frequency, string route, DateOnly startDate,
@@ -74,9 +74,4 @@ public sealed class Medication : ClinicalRecord
             endDate, diagnosisId, prescribedBy.Trim(), status, stopReason, nplId, createdAt, createdBy!.Trim()));
     }
 
-    /// <summary>Links a new version while retaining the original clinical content.</summary>
-    public Result ReplaceWith(Medication replacement) =>
-        replacement is null
-            ? Result.Failure(new Error("Medication.InvalidReplacement", "Ersättningspost saknas."))
-            : MarkReplacedBy(replacement);
 }

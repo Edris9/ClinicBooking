@@ -5,6 +5,8 @@ namespace ClinicBooking.Domain.Journal;
 /// <summary>Metadata shared by versioned clinical records.</summary>
 public abstract class ClinicalRecord : Entity<Guid>
 {
+    private byte[] _rowVersion = [];
+
     protected ClinicalRecord(Guid patientId, Guid? visitId, DateTimeOffset createdAt, string createdBy)
     {
         Id = Guid.NewGuid();
@@ -22,9 +24,11 @@ public abstract class ClinicalRecord : Entity<Guid>
     public string? ModifiedBy { get; private set; }
     public Guid? ReplacedById { get; private set; }
     public bool IsDeleted { get; private set; }
+    /// <summary>Database-generated concurrency token; returned as a defensive copy.</summary>
+    public byte[] RowVersion => (byte[])_rowVersion.Clone();
 
     /// <summary>Marks a record as deleted without removing its historical data.</summary>
-    public Result SoftDelete(string? userId, DateTimeOffset deletedAt)
+    public virtual Result SoftDelete(string? userId, DateTimeOffset deletedAt)
     {
         if (IsDeleted)
         {
@@ -48,6 +52,24 @@ public abstract class ClinicalRecord : Entity<Guid>
         createdAt != default && createdAt.Offset == TimeSpan.Zero &&
         !string.IsNullOrWhiteSpace(createdBy);
 
+    protected Result RecordModification(string? userId, DateTimeOffset changedAt)
+    {
+        if (IsDeleted || ReplacedById.HasValue)
+        {
+            return Result.Failure(new Error("ClinicalRecord.Inactive", "Posten är redan ersatt eller borttagen."));
+        }
+
+        if (string.IsNullOrWhiteSpace(userId) || changedAt.Offset != TimeSpan.Zero ||
+            changedAt < (ModifiedAt ?? CreatedAt))
+        {
+            return Result.Failure(new Error("ClinicalRecord.InvalidChange", "Ändringen är ogiltig."));
+        }
+
+        ModifiedAt = changedAt;
+        ModifiedBy = userId.Trim();
+        return Result.Success();
+    }
+
     protected Result MarkReplacedBy(ClinicalRecord replacement)
     {
         if (IsDeleted || ReplacedById.HasValue)
@@ -67,4 +89,19 @@ public abstract class ClinicalRecord : Entity<Guid>
         ModifiedBy = replacement.CreatedBy;
         return Result.Success();
     }
+}
+
+/// <summary>Provides type-safe replacement for a clinical record.</summary>
+public abstract class ClinicalRecord<TRecord> : ClinicalRecord where TRecord : ClinicalRecord<TRecord>
+{
+    protected ClinicalRecord(Guid patientId, Guid? visitId, DateTimeOffset createdAt, string createdBy)
+        : base(patientId, visitId, createdAt, createdBy)
+    {
+    }
+
+    /// <summary>Links a new version while retaining the original clinical content.</summary>
+    public Result ReplaceWith(TRecord? replacement) =>
+        replacement is null
+            ? Result.Failure(new Error("ClinicalRecord.InvalidReplacement", "Ersättningspost saknas."))
+            : MarkReplacedBy(replacement);
 }

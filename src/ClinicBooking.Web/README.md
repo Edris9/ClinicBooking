@@ -5,6 +5,7 @@ Blazor Server-gränssnittet för den lokala journalappen.
 ## Innehåll
 - Components/Layout: gemensam MudBlazor-layout.
 - Components/Pages: routade sidor.
+- Properties: lokala startprofiler.
 - Program.cs: host-, MudBlazor- och Blazor Server-konfiguration.
 
 ## Hur den används

@@ -3,12 +3,13 @@ namespace ClinicBooking.Domain.Journal;
 /// <summary>An immutable correction to a signed entry.</summary>
 public sealed record JournalAddendum
 {
-    internal JournalAddendum(Guid id, Guid journalEntryId, Guid patientId, string text,
+    internal JournalAddendum(Guid id, Guid journalEntryId, Guid patientId, Guid? visitId, string text,
         string createdBy, DateTimeOffset createdAt)
     {
         Id = id;
         JournalEntryId = journalEntryId;
         PatientId = patientId;
+        VisitId = visitId;
         Text = text;
         CreatedBy = createdBy;
         CreatedAt = createdAt;
@@ -20,6 +21,8 @@ public sealed record JournalAddendum
     public Guid JournalEntryId { get; }
     /// <summary>Patient pseudonym.</summary>
     public Guid PatientId { get; }
+    /// <summary>Associated encounter, if any.</summary>
+    public Guid? VisitId { get; }
     /// <summary>Correction text.</summary>
     public string Text { get; }
     /// <summary>Author identifier.</summary>

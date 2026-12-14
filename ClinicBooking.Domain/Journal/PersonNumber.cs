@@ -4,12 +4,12 @@ using ClinicBooking.SharedKernel;
 namespace ClinicBooking.Domain.Journal;
 
 /// <summary>A validated Swedish personal or coordination number in twelve-digit form.</summary>
-public sealed class PersonNumber : ValueObject
+public sealed class PersonNumber : PatientIdentifier
 {
     private PersonNumber(string value) => Value = value;
 
     /// <summary>The twelve digits, including century.</summary>
-    public string Value { get; }
+    public override string Value { get; }
 
     /// <summary>Validates the calendar date and Luhn checksum.</summary>
     public static Result<PersonNumber> Create(string? value)

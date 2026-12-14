@@ -10,7 +10,7 @@ public enum DiagnosisStatus
 }
 
 /// <summary>Diagnosis whose clinical content is immutable after creation.</summary>
-public sealed class Diagnosis : ClinicalRecord
+public sealed class Diagnosis : ClinicalRecord<Diagnosis>
 {
     private Diagnosis(Guid patientId, Guid? visitId, string code, string description, string? snomedCode,
         DiagnosisStatus status, DateOnly? onsetDate, DateOnly? endDate, string diagnosedBy,
@@ -53,9 +53,4 @@ public sealed class Diagnosis : ClinicalRecord
             diagnosedBy.Trim(), notes, createdAt, createdBy!.Trim()));
     }
 
-    /// <summary>Links a new version while retaining the original clinical content.</summary>
-    public Result ReplaceWith(Diagnosis replacement) =>
-        replacement is null
-            ? Result.Failure(new Error("Diagnosis.InvalidReplacement", "Ersättningspost saknas."))
-            : MarkReplacedBy(replacement);
 }

@@ -3,13 +3,12 @@ using ClinicBooking.SharedKernel;
 namespace ClinicBooking.Domain.Journal;
 
 /// <summary>A draft or signed journal entry. Signed text cannot be changed.</summary>
-public sealed class JournalEntry : Entity<Guid>
+public sealed class JournalEntry : ClinicalRecord
 {
-    private JournalEntry(Guid id, Guid patientId, string rawText, string editedText, string language,
-        string model, string modelVersion)
+    private JournalEntry(Guid patientId, Guid? visitId, string rawText, string editedText, string language,
+        string model, string modelVersion, DateTimeOffset createdAt, string createdBy)
+        : base(patientId, visitId, createdAt, createdBy)
     {
-        Id = id;
-        PatientId = patientId;
         RawText = rawText;
         EditedText = editedText;
         Language = language;
@@ -17,8 +16,6 @@ public sealed class JournalEntry : Entity<Guid>
         ModelVersion = modelVersion;
     }
 
-    /// <summary>Patient pseudonym.</summary>
-    public Guid PatientId { get; }
     /// <summary>Original transcription.</summary>
     public string RawText { get; }
     /// <summary>Reviewed text, editable only before signing.</summary>
@@ -37,22 +34,22 @@ public sealed class JournalEntry : Entity<Guid>
     public bool IsSigned => SignedAt.HasValue;
 
     /// <summary>Creates a draft; no AI-generated content is implicitly signed.</summary>
-    public static Result<JournalEntry> Create(Guid patientId, string? rawText, string? editedText,
-        string? language, string? model, string? modelVersion)
+    public static Result<JournalEntry> Create(Guid patientId, Guid? visitId, string? rawText, string? editedText,
+        string? language, string? model, string? modelVersion, DateTimeOffset createdAt, string? createdBy)
     {
-        if (patientId == Guid.Empty || rawText is null || editedText is null ||
+        if (!ValidMetadata(patientId, visitId, createdAt, createdBy) || rawText is null || editedText is null ||
             string.IsNullOrWhiteSpace(language) || string.IsNullOrWhiteSpace(model) ||
             string.IsNullOrWhiteSpace(modelVersion))
         {
             return Result<JournalEntry>.Failure(new Error("JournalEntry.Invalid", "Ogiltigt diktat."));
         }
 
-        return Result<JournalEntry>.Success(new JournalEntry(Guid.NewGuid(), patientId, rawText, editedText,
-            language, model, modelVersion));
+        return Result<JournalEntry>.Success(new JournalEntry(patientId, visitId, rawText, editedText,
+            language, model, modelVersion, createdAt, createdBy!.Trim()));
     }
 
     /// <summary>Updates draft text; signed entries require an addendum instead.</summary>
-    public Result Edit(string? text)
+    public Result Edit(string? text, string? userId, DateTimeOffset changedAt)
     {
         if (IsSigned)
         {
@@ -62,6 +59,12 @@ public sealed class JournalEntry : Entity<Guid>
         if (text is null)
         {
             return Result.Failure(new Error("JournalEntry.InvalidText", "Texten saknas."));
+        }
+
+        var modification = RecordModification(userId, changedAt);
+        if (modification.IsFailure)
+        {
+            return modification;
         }
 
         EditedText = text;
@@ -76,13 +79,18 @@ public sealed class JournalEntry : Entity<Guid>
             return Result.Failure(new Error("JournalEntry.Signed", "Anteckningen är redan signerad."));
         }
 
-        if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(EditedText) ||
-            signedAt.Offset != TimeSpan.Zero || signedAt == default)
+        if (string.IsNullOrWhiteSpace(EditedText))
         {
             return Result.Failure(new Error("JournalEntry.InvalidSignature", "Signeringen är ogiltig."));
         }
 
-        SignedBy = userId;
+        var modification = RecordModification(userId, signedAt);
+        if (modification.IsFailure)
+        {
+            return modification;
+        }
+
+        SignedBy = userId!.Trim();
         SignedAt = signedAt;
         return Result.Success();
     }
@@ -104,6 +112,12 @@ public sealed class JournalEntry : Entity<Guid>
         }
 
         return Result<JournalAddendum>.Success(new JournalAddendum(
-            Guid.NewGuid(), Id, PatientId, text, userId, createdAt));
+            Guid.NewGuid(), Id, PatientId, VisitId, text, userId.Trim(), createdAt));
     }
+
+    /// <summary>Prevents deletion of signed notes; corrections must be addenda.</summary>
+    public override Result SoftDelete(string? userId, DateTimeOffset deletedAt) =>
+        IsSigned
+            ? Result.Failure(new Error("JournalEntry.Signed", "Signerad anteckning kan inte raderas."))
+            : base.SoftDelete(userId, deletedAt);
 }

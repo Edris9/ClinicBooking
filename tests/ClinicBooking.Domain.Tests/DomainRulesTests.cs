@@ -34,12 +34,14 @@ public class DomainRulesTests
     [Fact]
     public void SignedEntryRejectsChangesAndResigning()
     {
-        var entry = JournalEntry.Create(Guid.NewGuid(), "raw", "draft", "sv", "test", "1").Value!;
-        Assert.True(entry.Edit("reviewed").IsSuccess);
-        Assert.True(entry.Sign("clinician", DateTimeOffset.UtcNow).IsSuccess);
+        var now = DateTimeOffset.UtcNow;
+        var entry = JournalEntry.Create(Guid.NewGuid(), null, "raw", "draft", "sv", "test", "1", now, "clinician").Value!;
+        Assert.True(entry.Edit("reviewed", "clinician", now).IsSuccess);
+        Assert.True(entry.Sign("clinician", now).IsSuccess);
 
-        Assert.True(entry.Edit("changed").IsFailure);
-        Assert.True(entry.Sign("other", DateTimeOffset.UtcNow).IsFailure);
+        Assert.True(entry.Edit("changed", "clinician", now).IsFailure);
+        Assert.True(entry.Sign("other", now).IsFailure);
+        Assert.True(entry.SoftDelete("clinician", now).IsFailure);
         Assert.Equal("reviewed", entry.EditedText);
         Assert.Equal("clinician", entry.SignedBy);
         Assert.Equal("raw", entry.RawText);
@@ -48,18 +50,32 @@ public class DomainRulesTests
     [Fact]
     public void EmptyDraftAndNonUtcTimeCannotBeSigned()
     {
-        var entry = JournalEntry.Create(Guid.NewGuid(), "", "", "sv", "test", "1").Value!;
-        Assert.True(entry.Sign("clinician", DateTimeOffset.UtcNow).IsFailure);
-        Assert.True(entry.Edit("reviewed").IsSuccess);
-        Assert.True(entry.Sign("clinician", DateTimeOffset.Now.ToOffset(TimeSpan.FromHours(1))).IsFailure);
+        var now = DateTimeOffset.UtcNow;
+        var entry = JournalEntry.Create(Guid.NewGuid(), null, "", "", "sv", "test", "1", now, "clinician").Value!;
+        Assert.True(entry.Sign("clinician", now).IsFailure);
+        Assert.True(entry.Edit("reviewed", "clinician", now).IsSuccess);
+        Assert.True(entry.Sign("clinician", now.ToOffset(TimeSpan.FromHours(1))).IsFailure);
         Assert.False(entry.IsSigned);
+    }
+
+    [Fact]
+    public void DeletedDraftCannotBeEditedOrSigned()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var entry = JournalEntry.Create(Guid.NewGuid(), null, "raw", "draft", "sv", "test", "1",
+            now, "clinician").Value!;
+
+        Assert.True(entry.SoftDelete("clinician", now).IsSuccess);
+        Assert.True(entry.Edit("updated", "clinician", now).IsFailure);
+        Assert.True(entry.Sign("clinician", now).IsFailure);
+        Assert.Equal("draft", entry.EditedText);
     }
 
     [Fact]
     public void AddendumRequiresSignedEntryAndPreservesOriginal()
     {
-        var entry = JournalEntry.Create(Guid.NewGuid(), "raw", "original", "sv", "test", "1").Value!;
         var now = DateTimeOffset.UtcNow;
+        var entry = JournalEntry.Create(Guid.NewGuid(), null, "raw", "original", "sv", "test", "1", now, "clinician").Value!;
         Assert.True(entry.AddCorrection("correction", "clinician", now).IsFailure);
         Assert.True(entry.Sign("clinician", now).IsSuccess);
         Assert.True(entry.AddCorrection("correction", "clinician", now.AddSeconds(-1)).IsFailure);
