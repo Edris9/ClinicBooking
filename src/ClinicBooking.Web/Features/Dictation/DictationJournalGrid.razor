@@ -1,0 +1,17 @@
+@typeparam TEntity where TEntity : ClinicBooking.SharedKernel.Entity<Guid>
+
+@if (Loading)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else if (!string.IsNullOrWhiteSpace(Error))
+{
+    <MudAlert Severity="Severity.Error">@Error</MudAlert>
+}
+else
+{
+    <DataTable TItem="TEntity"
+               Items="Items"
+               Columns="Descriptor.Columns"
+               ReadOnly="true" />
+}

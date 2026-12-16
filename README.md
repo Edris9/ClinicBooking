@@ -19,15 +19,13 @@ behörighetsbedömning enligt patientdatalagen, GDPR och MDR är genomförd.
 
 ## Arkitektur
 
-- Python är en separat, lokal AI-tjänst för ASR med faster-whisper och KB-Whisper.
-  Den ska bara lyssna på localhost och ändras inte utan uttryckligt besked.
-- C# med ASP.NET Core och Clean Architecture ansvarar för hela backend:
+- Hela stacken är C#. ASP.NET Core och Clean Architecture ansvarar för hela backend:
   domän, databas, inloggning, audit, CRUD, tidslinje och affärslogik.
 - Blazor Server med MudBlazor är hela frontend; React används inte.
-- Webbläsaren kommunicerar bara med C#. Den planerade Python-integreringen
-  anropas av C# via `ITranscriber` i `ClinicBooking.Medicine`, aldrig direkt
-  från webbläsaren. Integreringen är ännu inte implementerad.
-- Egen JavaScript får bara användas för mikrofonen med `getUserMedia` via JS interop.
+- Tal till text integreras senare i C# via Whisper.net och `ITranscriber` i
+  `ClinicBooking.Medicine`. I nuvarande steg finns endast adapterstruktur och
+  en Fake-adapter; ingen modell laddas och ingen transkribering körs.
+- Ingen mikrofon, ljuduppladdning, SignalR eller LLM-anrop ingår i detta steg.
 
 ## Starta det påbörjade webbskalet
 
@@ -68,7 +66,7 @@ Fas 5 kopplar journalens Webb-UI till Application via MediatR och generisk
 `IRepository<T>`, samt granskningsbara ChangeProposals och standarddescriptors.
 Läsaudit finns i Application-pipelinen. Journalens generiska Web-skal är implementerat;
 inloggning och publikt API återstår.
-Python används inte av webbskalet och AI-integrering är uppskjuten.
+AI-integrering är uppskjuten. Standardprovidern är `Fake`.
 Webbskalet saknar inloggning och får inte användas med patientdata.
 
 ## Designbeslut

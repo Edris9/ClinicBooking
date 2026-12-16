@@ -1,16 +1,4 @@
 @page "/dictations"
-@inject IJournalDescriptorRegistry Registry
+@using ClinicBooking.Web.Features.Dictation
 
-<PageTitle>Diktat</PageTitle>
-<MudText Typo="Typo.h4" Class="mb-3">Diktat</MudText>
-@if (Registry.Find(JournalEntityNames.Dictation) is { } descriptor)
-{
-    <DynamicComponent Type="descriptor.GridComponentType"
-                      Parameters="GetParameters(descriptor)" />
-}
-
-@code {
-    private static Dictionary<string, object?> GetParameters(IEntityDescriptor descriptor) =>
-        new() { ["Descriptor"] = descriptor };
-}
-
+<DictationOverview />

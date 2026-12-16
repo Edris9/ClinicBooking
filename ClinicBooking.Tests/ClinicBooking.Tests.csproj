@@ -14,6 +14,7 @@
          lägg även till den här: -->
 		<ProjectReference Include="..\ClinicBooking.Domain\ClinicBooking.Domain.csproj" />
 		<ProjectReference Include="..\ClinicBooking.Infrastructure\ClinicBooking.Infrastructure.csproj" />
+		<ProjectReference Include="..\src\ClinicBooking.Medicine\ClinicBooking.Medicine.csproj" />
 		<ProjectReference Include="..\src\ClinicBooking.Web\ClinicBooking.Web.csproj" />
 	</ItemGroup>
 

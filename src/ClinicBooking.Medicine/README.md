@@ -1,14 +1,24 @@
 # ClinicBooking.Medicine
+
 ## Syfte
-Reserverar ett separat projekt för medicinska tjänster och AI-adaptrar.
+Tillhandahåller medicinska AI-portar och utbytbara C#-adaptrar.
+
 ## Innehåll
-- `FakeTextStructurer.cs`: fast, deterministiskt testförslag utan AI/GPU.
+- `Ai/Ports/`: gränssnitt och transkriptionsresultat.
+- `Ai/Adapters/`: Fake- och Whisper.net-skal.
+- `Ai/TranscriptionOptions.cs`: provider- och modellkonfiguration.
+
 ## Hur den används
-Projektet ingår i ClinicBooking.sln. Fake-adaptern kan användas i tester utan
-att koppla Python, mikrofon, Whisper eller Ollama.
+`AddMedicine(configuration)` väljer transcriber från `Transcription:Provider`.
+Standardprovidern är `Fake`. Health checken `transcriber` rapporterar provider
+och om den konfigurerade modellens sökväg finns utan att ladda modellen.
+
 ## Beroenden
-Refererar Domain, SharedKernel och Application.
+Refererar Domain och SharedKernel samt ASP.NET Core för DI, options och health checks.
+
 ## Designbeslut
-Inga Python- eller AI-beroenden läggs till före senare faser.
+Inga ljudfiler laddas, lagras eller skickas vidare. Whisper.net-anrop,
+extraktion, LLM, mikrofon och SignalR ingår inte i detta steg.
+
 ## Status
-◻ AI-koppling är inte implementerad. FakeTextStructurer är endast testadapter.
+Modell och Whisper.net-anrop återstår.

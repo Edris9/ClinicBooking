@@ -7,7 +7,7 @@
         {
             <MudTh>@column.Title</MudTh>
         }
-        @if (ShowCrudActions || AdditionalActions is not null)
+        @if (CanShowActions)
         {
             <MudTh>Åtgärder</MudTh>
         }
@@ -17,10 +17,10 @@
         {
             <MudTd DataLabel="@column.Title">@column.Value(context)</MudTd>
         }
-        @if (ShowCrudActions || AdditionalActions is not null)
+        @if (CanShowActions)
         {
             <MudTd>
-                @if (ShowCrudActions)
+                @if (!ReadOnly && ShowCrudActions)
                 {
                     <MudIconButton Icon="@Icons.Material.Filled.Edit"
                                    Size="Size.Small"
@@ -47,7 +47,11 @@
     [Parameter] public EventCallback<TItem> EditRequested { get; set; }
     [Parameter] public EventCallback<TItem> DeleteRequested { get; set; }
     [Parameter] public bool ShowCrudActions { get; set; } = true;
+    [Parameter] public bool ReadOnly { get; set; }
     [Parameter] public RenderFragment<TItem>? AdditionalActions { get; set; }
     [Parameter] public Func<TItem, int, string>? RowClassFunc { get; set; }
+
+    private bool CanShowActions =>
+        !ReadOnly && (ShowCrudActions || AdditionalActions is not null);
 }
 

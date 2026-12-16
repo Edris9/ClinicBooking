@@ -39,4 +39,5 @@ The response is:
 - `401 Unauthorized`: missing or incorrect shared key.
 - `403 Forbidden`: caller is not localhost.
 
-Python calls this endpoint only. It never receives database credentials.
+Endast interna lokala klienter får använda endpointen. De får aldrig
+databasuppgifter.

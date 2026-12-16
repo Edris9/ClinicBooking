@@ -5,9 +5,12 @@ using ClinicBooking.Infrastructure.Journal.Seed;
 using ClinicBooking.Infrastructure.Journal.Application;
 using ClinicBooking.Application.Journal.Proposals;
 using ClinicBooking.Medicine;
+using ClinicBooking.Medicine.Ai;
+using ClinicBooking.Medicine.Ai.Ports;
 using ClinicBooking.Web.Features.PatientSelection;
 using ClinicBooking.Web.Features.Journal;
 using ClinicBooking.Web.Features.ChangeProposalIngest;
+using ClinicBooking.Web.Features.Dictation;
 using Microsoft.EntityFrameworkCore;
 using JournalClinicDbContext = ClinicBooking.Infrastructure.Journal.ClinicDbContext;
 using ClinicBooking.Web.Components;
@@ -31,8 +34,9 @@ builder.Services.AddScoped<IJournalPatientStore, JournalPatientStore>();
 builder.Services.AddScoped<IJournalUnitOfWork, JournalUnitOfWork>();
 builder.Services.AddScoped<IPatientAccessAuditWriter, PatientAccessAuditWriter>();
 builder.Services.AddJournalApplication();
-builder.Services.AddScoped<ITextStructurer, FakeTextStructurer>();
+builder.Services.AddMedicine(builder.Configuration);
 builder.Services.AddScoped<SelectedPatientState>();
+builder.Services.AddScoped<IConversationSession, NoOpConversationSession>();
 builder.Services.AddSingleton<IJournalDescriptorRegistry, JournalDescriptorRegistry>();
 builder.Services.AddHttpClient<IFakeProposalSource, FakeProposalSource>(client =>
     client.BaseAddress = new Uri("http://127.0.0.1:5036"));
@@ -81,6 +85,20 @@ if (!app.Environment.IsDevelopment())
 app.UseStaticFiles();
 app.UseAntiforgery();
 app.MapChangeProposalIngest();
+app.MapHealthChecks("/health/transcriber", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = registration => registration.Name == TranscriberHealthCheck.Name,
+    ResponseWriter = async (context, report) =>
+    {
+        var result = report.Entries[TranscriberHealthCheck.Name];
+        await context.Response.WriteAsJsonAsync(new
+        {
+            status = result.Status.ToString(),
+            provider = result.Data["provider"],
+            modelExists = result.Data["modelExists"]
+        }, context.RequestAborted);
+    }
+});
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

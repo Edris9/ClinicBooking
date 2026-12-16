@@ -1,13 +1,62 @@
-@inject SelectedPatientState PatientState
-@implements IDisposable
-
 @if (PatientState.Selected is { } patient)
 {
-    <MudChip T="string" Color="@(patient.IsActive ? Color.Success : Color.Default)"
-             Icon="@Icons.Material.Filled.Person"
-             OnClose="Clear">
-        @patient.FirstName @patient.LastName · @patient.MaskedIdentifier
-    </MudChip>
+    <MudPaper Class="pa-4 mb-4" Outlined="true">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+            <MudStack Row="true" AlignItems="AlignItems.Center" Spacing="2">
+                <MudIcon Icon="@Icons.Material.Filled.Person" Color="Color.Primary" />
+                <div>
+                    <MudText Typo="Typo.subtitle1">
+                        @patient.FirstName @patient.LastName
+                    </MudText>
+                    <MudText Typo="Typo.body2">
+                        @Age år · @patient.MaskedIdentifier
+                    </MudText>
+                </div>
+            </MudStack>
+            <MudIconButton Icon="@Icons.Material.Filled.Close"
+                           Color="Color.Default"
+                           aria-label="Rensa patientval"
+                           OnClick="Clear" />
+        </MudStack>
+
+        <MudStack Row="true" Class="mt-3" Spacing="1">
+            @if (!patient.IsActive)
+            {
+                <MudChip T="string" Color="Color.Warning" Icon="@Icons.Material.Filled.Warning">
+                    Inaktiv patient
+                </MudChip>
+            }
+            @if (patient.IsTestIdentity)
+            {
+                <MudChip T="string" Color="Color.Info" Icon="@Icons.Material.Filled.Science">
+                    Testidentitet
+                </MudChip>
+            }
+        </MudStack>
+
+        @if (Allergies is not null)
+        {
+            <MudDivider Class="my-3" />
+            <MudText Typo="Typo.subtitle2">Allergier</MudText>
+            @if (Allergies.Count == 0)
+            {
+                <MudText Typo="Typo.body2">Inga registrerade allergier.</MudText>
+            }
+            else
+            {
+                <MudStack Row="true" Class="mt-1" Spacing="1">
+                    @foreach (var allergy in Allergies)
+                    {
+                        <MudChip T="string" Color="Color.Error" Size="Size.Small">
+                            @allergy.Substance@(!string.IsNullOrWhiteSpace(allergy.Reaction)
+                                ? $" · {allergy.Reaction}"
+                                : string.Empty)
+                        </MudChip>
+                    }
+                </MudStack>
+            }
+        }
+    </MudPaper>
 }
 else
 {
@@ -16,10 +65,3 @@ else
         Välj patient
     </MudButton>
 }
-
-@code {
-    protected override void OnInitialized() => PatientState.Changed += StateHasChanged;
-    private void Clear(MudChip<string> _) => PatientState.Clear();
-    public void Dispose() => PatientState.Changed -= StateHasChanged;
-}
-

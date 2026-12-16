@@ -4,7 +4,6 @@ using ClinicBooking.Application.Journal.Proposals;
 using ClinicBooking.Domain.Journal;
 using ClinicBooking.Infrastructure.Journal;
 using ClinicBooking.Infrastructure.Journal.Application;
-using ClinicBooking.Medicine;
 using ClinicBooking.SharedKernel;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -91,19 +90,6 @@ public sealed class JournalProposalTests : IClassFixture<JournalSeedDatabaseFixt
         Assert.Contains("Svår depressiv episod", text);
         Assert.Contains("Venlafaxin", text);
         Assert.DoesNotContain("{{", text);
-    }
-
-    [Fact]
-    public async Task FakeTextStructurerReturnsReviewableTestProposal()
-    {
-        var proposal = await new FakeTextStructurer().ProposeAsync(
-            Guid.NewGuid(), "patienten mår bättre", default);
-
-        Assert.Equal(ChangeProposalSource.Ai, proposal.Source);
-        Assert.Equal(ChangeProposalStatus.Draft, proposal.Status);
-        Assert.True(proposal.IsTestData);
-        Assert.Single(proposal.Items);
-        Assert.Equal(JournalEntityNames.Dictation, proposal.Items[0].TargetEntity);
     }
 
     private ServiceProvider BuildServices()
