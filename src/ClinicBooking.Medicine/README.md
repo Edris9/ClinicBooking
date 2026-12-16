@@ -2,12 +2,13 @@
 ## Syfte
 Reserverar ett separat projekt för medicinska tjänster och AI-adaptrar.
 ## Innehåll
-- ClinicBooking.Medicine.csproj: projektreferenser för den framtida modulen.
+- `FakeTextStructurer.cs`: fast, deterministiskt testförslag utan AI/GPU.
 ## Hur den används
-Projektet ingår i ClinicBooking.sln men har ännu inga tjänster att registrera.
+Projektet ingår i ClinicBooking.sln. Fake-adaptern kan användas i tester utan
+att koppla Python, mikrofon, Whisper eller Ollama.
 ## Beroenden
-Refererar ClinicBooking.Domain och ClinicBooking.SharedKernel.
+Refererar Domain, SharedKernel och Application.
 ## Designbeslut
 Inga Python- eller AI-beroenden läggs till före senare faser.
 ## Status
-◻ Endast projektskal; funktionaliteten tillkommer i Fas 8.
+◻ AI-koppling är inte implementerad. FakeTextStructurer är endast testadapter.

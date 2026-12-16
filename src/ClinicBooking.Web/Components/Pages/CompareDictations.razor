@@ -1,0 +1,60 @@
+@page "/compare-dictations"
+@using ClinicBooking.Application.Journal.Records
+@inject SelectedPatientState PatientState
+@inject IMediator Mediator
+
+<PageTitle>Jämför diktat</PageTitle>
+<MudText Typo="Typo.h4" Class="mb-3">Jämför diktat</MudText>
+@if (PatientState.Selected is null)
+{
+    <EmptyState Title="Välj patient" Message="Patientval styr vilka diktat som visas."
+                ActionText="Välj patient" Href="/patients" />
+}
+else
+{
+    @if (_loading)
+    {
+        <MudProgressLinear Indeterminate="true" />
+    }
+    else
+    {
+        <MudGrid>
+            @foreach (var entry in _entries.Take(2))
+            {
+                <MudItem xs="12" md="6">
+                    <MudPaper Class="pa-4" Outlined="true">
+                        <MudText Typo="Typo.subtitle1">
+                            @entry.CreatedAt.ToString("yyyy-MM-dd") · @(entry.IsSigned ? "Signerad" : "Utkast")
+                        </MudText>
+                        <MudDivider Class="my-2" />
+                        <MudText>@entry.EditedText</MudText>
+                    </MudPaper>
+                </MudItem>
+            }
+        </MudGrid>
+    }
+}
+
+@code {
+    private readonly List<JournalEntry> _entries = [];
+    private bool _loading;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (PatientState.Selected is null)
+        {
+            return;
+        }
+
+        _loading = true;
+        var result = await Mediator.Send(new ListJournalEntitiesQuery<JournalEntry>(
+            PatientState.Selected.Id, true, 1, 20));
+        _entries.Clear();
+        if (result.IsSuccess)
+        {
+            _entries.AddRange(result.Value!.Items.OrderByDescending(item => item.CreatedAt));
+        }
+        _loading = false;
+    }
+}
+

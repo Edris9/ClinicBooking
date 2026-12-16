@@ -1,0 +1,15 @@
+@page "/ai-dictation"
+@inject IConfiguration Configuration
+
+@if (Configuration.GetValue<bool>("Features:AiDictation"))
+{
+    <PageTitle>AI-diktering</PageTitle>
+    <MudText Typo="Typo.h4" Class="mb-3">AI-diktering</MudText>
+    <EmptyState Title="Kommer senare"
+                Message="AI-diktering är förberedd men inte aktiverad eller implementerad." />
+}
+else
+{
+    <MudText Typo="Typo.h5">Sidan är inte aktiverad.</MudText>
+}
+

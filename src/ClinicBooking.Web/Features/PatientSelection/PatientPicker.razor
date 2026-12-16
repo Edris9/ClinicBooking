@@ -1,0 +1,117 @@
+@using ClinicBooking.Application.Journal.Patients
+@using ClinicBooking.SharedKernel
+@inject IMediator Mediator
+@inject SelectedPatientState PatientState
+
+<MudTextField @bind-Value="_search"
+              Label="Sök namn eller personnummer"
+              Variant="Variant.Outlined"
+              Immediate="true"
+              Adornment="Adornment.End"
+              AdornmentIcon="@Icons.Material.Filled.Search"
+              OnAdornmentClick="LoadAsync"
+              OnKeyDown="HandleKeyAsync" />
+<MudSwitch T="bool" @bind-Value="_includeInactive" Color="Color.Primary"
+           Label="Visa inaktiva" @bind-Value:after="LoadAsync" />
+
+@if (!string.IsNullOrWhiteSpace(_error))
+{
+    <MudAlert Severity="Severity.Error" Class="mt-3">@_error</MudAlert>
+}
+
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate="true" Class="mt-4" />
+}
+else if (_patients.Count == 0)
+{
+    <EmptyState Title="Inga patienter hittades"
+                Message="Kontrollera sökningen eller försök igen."
+                ActionText="Ladda om"
+                OnAction="LoadAsync" />
+}
+else
+{
+    <MudList T="JournalPatientSummary" Class="mt-3">
+        @foreach (var patient in _patients)
+        {
+            <MudListItem T="JournalPatientSummary"
+                         Value="patient"
+                         OnClick="() => SelectAsync(patient.Id)">
+                <div class="d-flex align-center justify-space-between">
+                    <div>
+                        <MudText>@patient.FirstName @patient.LastName</MudText>
+                        <MudText Typo="Typo.caption">@patient.MaskedIdentifier</MudText>
+                    </div>
+                    @if (!patient.IsActive)
+                    {
+                        <MudChip T="string" Size="Size.Small" Color="Color.Default">Inaktiv</MudChip>
+                    }
+                </div>
+            </MudListItem>
+        }
+    </MudList>
+}
+
+@code {
+    private readonly List<JournalPatientSummary> _patients = [];
+    private string? _search;
+    private string? _error;
+    private bool _loading;
+    private bool _includeInactive = true;
+
+    [Parameter] public EventCallback<JournalPatientDetails> PatientSelected { get; set; }
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task HandleKeyAsync(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+        {
+            await LoadAsync();
+        }
+    }
+
+    public async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+        try
+        {
+            var result = await Mediator.Send(new ListJournalPatientsQuery(
+                _search, 1, 100, _includeInactive));
+            if (result.IsFailure)
+            {
+                _error = result.Error?.Message ?? "Patientlistan kunde inte hämtas.";
+                _patients.Clear();
+                return;
+            }
+
+            _patients.Clear();
+            _patients.AddRange(result.Value!.Items);
+        }
+        catch (Exception exception)
+        {
+            _error = exception.Message;
+            _patients.Clear();
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task SelectAsync(Guid patientId)
+    {
+        var result = await Mediator.Send(new GetJournalPatientByIdQuery(patientId));
+        if (result.IsFailure)
+        {
+            _error = result.Error?.Message ?? "Patienten kunde inte väljas.";
+            return;
+        }
+
+        PatientState.Select(result.Value!);
+        await PatientSelected.InvokeAsync(result.Value!);
+    }
+}
+

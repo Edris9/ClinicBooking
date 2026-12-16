@@ -1,0 +1,81 @@
+@typeparam TItem where TItem : Entity<Guid>
+
+@if (Open)
+{
+    <MudPaper Class="pa-4 mb-4" Elevation="2" Outlined="true">
+        <div class="d-flex justify-space-between align-center mb-3">
+            <MudText Typo="Typo.h6">@(_existing is null ? "Ny" : "Ny version") · @Descriptor.Title</MudText>
+            <MudIconButton Icon="@Icons.Material.Filled.Close" OnClick="Cancel" aria-label="Stäng" />
+        </div>
+        <MudGrid>
+            @foreach (var field in Descriptor.Fields)
+            {
+                var key = field.Key;
+                <MudItem xs="12" md="6">
+                    <MudTextField T="string"
+                                  Label="@field.Label"
+                                  Required="@field.Required"
+                                  Value="@_values[key]"
+                                  ValueChanged="@((string value) => _values[key] = value)"
+                                  Variant="Variant.Outlined" />
+                </MudItem>
+            }
+        </MudGrid>
+        @if (!string.IsNullOrWhiteSpace(_error))
+        {
+            <MudAlert Severity="Severity.Error" Class="mt-3">@_error</MudAlert>
+        }
+        <div class="d-flex justify-end gap-2 mt-4">
+            <MudButton OnClick="Cancel">Avbryt</MudButton>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary"
+                       OnClick="SubmitAsync">Spara som ny rad</MudButton>
+        </div>
+    </MudPaper>
+}
+
+@code {
+    private readonly Dictionary<string, string> _values = new(StringComparer.Ordinal);
+    private TItem? _existing;
+    private string? _error;
+
+    [Parameter] public bool Open { get; set; }
+    [Parameter, EditorRequired] public EntityDescriptor<TItem> Descriptor { get; set; } = null!;
+    [Parameter] public TItem? Existing { get; set; }
+    [Parameter] public EventCallback<IReadOnlyDictionary<string, string>> Saved { get; set; }
+    [Parameter] public EventCallback Closed { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        if (!Open || EqualityComparer<TItem?>.Default.Equals(_existing, Existing) && _values.Count != 0)
+        {
+            return;
+        }
+
+        _existing = Existing;
+        _values.Clear();
+        foreach (var field in Descriptor.Fields)
+        {
+            _values[field.Key] = Existing is null
+                ? field.Default ?? string.Empty
+                : field.Value?.Invoke(Existing) ?? field.Default ?? string.Empty;
+        }
+    }
+
+    private Task Cancel() => Closed.InvokeAsync();
+
+    private async Task SubmitAsync()
+    {
+        _error = null;
+        foreach (var field in Descriptor.Fields.Where(item => item.Required))
+        {
+            if (string.IsNullOrWhiteSpace(_values.GetValueOrDefault(field.Key)))
+            {
+                _error = $"{field.Label} måste anges.";
+                return;
+            }
+        }
+
+        await Saved.InvokeAsync(new Dictionary<string, string>(_values, StringComparer.Ordinal));
+    }
+}
+

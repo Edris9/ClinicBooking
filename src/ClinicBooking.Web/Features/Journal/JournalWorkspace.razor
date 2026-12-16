@@ -1,0 +1,17 @@
+@inject IJournalDescriptorRegistry Registry
+
+<MudTabs Rounded="true" Elevation="0" ApplyEffectsToContainer="true">
+    @foreach (var descriptor in Registry.All)
+    {
+        <MudTabPanel Text="@descriptor.Title" Icon="@descriptor.Icon">
+            <DynamicComponent Type="descriptor.GridComponentType"
+                              Parameters="GetParameters(descriptor)" />
+        </MudTabPanel>
+    }
+</MudTabs>
+
+@code {
+    private static Dictionary<string, object?> GetParameters(IEntityDescriptor descriptor) =>
+        new() { ["Descriptor"] = descriptor };
+}
+

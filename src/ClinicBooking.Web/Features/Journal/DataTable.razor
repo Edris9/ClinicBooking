@@ -1,0 +1,51 @@
+@typeparam TItem where TItem : Entity<Guid>
+
+<MudTable T="TItem" Items="Items" Dense="true" Hover="true" Elevation="0" Outlined="true">
+    <HeaderContent>
+        @foreach (var column in Columns)
+        {
+            <MudTh>@column.Title</MudTh>
+        }
+        @if (ShowCrudActions || AdditionalActions is not null)
+        {
+            <MudTh>Åtgärder</MudTh>
+        }
+    </HeaderContent>
+    <RowTemplate>
+        @foreach (var column in Columns)
+        {
+            <MudTd DataLabel="@column.Title">@column.Value(context)</MudTd>
+        }
+        @if (ShowCrudActions || AdditionalActions is not null)
+        {
+            <MudTd>
+                @if (ShowCrudActions)
+                {
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit"
+                                   Size="Size.Small"
+                                   OnClick="() => EditRequested.InvokeAsync(context)"
+                                   aria-label="Ändra" />
+                    <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
+                                   Size="Size.Small"
+                                   Color="Color.Error"
+                                   OnClick="() => DeleteRequested.InvokeAsync(context)"
+                                   aria-label="Ta bort" />
+                }
+                @AdditionalActions?.Invoke(context)
+            </MudTd>
+        }
+    </RowTemplate>
+    <NoRecordsContent>
+        <MudText>Inga poster.</MudText>
+    </NoRecordsContent>
+</MudTable>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<TItem> Items { get; set; } = [];
+    [Parameter, EditorRequired] public IReadOnlyList<EntityColumn<TItem>> Columns { get; set; } = [];
+    [Parameter] public EventCallback<TItem> EditRequested { get; set; }
+    [Parameter] public EventCallback<TItem> DeleteRequested { get; set; }
+    [Parameter] public bool ShowCrudActions { get; set; } = true;
+    [Parameter] public RenderFragment<TItem>? AdditionalActions { get; set; }
+}
+

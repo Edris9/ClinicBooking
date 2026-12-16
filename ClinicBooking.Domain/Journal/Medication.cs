@@ -16,7 +16,16 @@ public sealed class Medication : ClinicalRecord<Medication>
         string strength, string form, string dose, string frequency, string route, DateOnly startDate,
         DateOnly? endDate, Guid? diagnosisId, string prescribedBy, MedicationStatus status,
         string? stopReason, string? nplId, DateTimeOffset createdAt, string createdBy)
-        : base(patientId, visitId, createdAt, createdBy)
+        : this(Guid.NewGuid(), patientId, visitId, atcCode, substance, drugName, strength, form, dose,
+            frequency, route, startDate, endDate, diagnosisId, prescribedBy, status, stopReason, nplId,
+            createdAt, createdBy)
+    { }
+
+    private Medication(Guid id, Guid patientId, Guid? visitId, string atcCode, string substance,
+        string drugName, string strength, string form, string dose, string frequency, string route,
+        DateOnly startDate, DateOnly? endDate, Guid? diagnosisId, string prescribedBy,
+        MedicationStatus status, string? stopReason, string? nplId, DateTimeOffset createdAt, string createdBy)
+        : base(id, patientId, visitId, createdAt, createdBy)
     {
         AtcCode = atcCode;
         Substance = substance;
@@ -56,8 +65,18 @@ public sealed class Medication : ClinicalRecord<Medication>
         string? frequency, string? route, DateOnly startDate, DateOnly? endDate, Guid? diagnosisId,
         string? prescribedBy, MedicationStatus status, string? stopReason, string? nplId,
         DateTimeOffset createdAt, string? createdBy)
+        => Create(Guid.NewGuid(), patientId, visitId, atcCode, substance, drugName, strength, form, dose,
+            frequency, route, startDate, endDate, diagnosisId, prescribedBy, status, stopReason, nplId,
+            createdAt, createdBy);
+
+    /// <summary>Creates a medication from a trusted import while preserving its source identifier.</summary>
+    public static Result<Medication> Create(Guid id, Guid patientId, Guid? visitId, string? atcCode,
+        string? substance, string? drugName, string? strength, string? form, string? dose,
+        string? frequency, string? route, DateOnly startDate, DateOnly? endDate, Guid? diagnosisId,
+        string? prescribedBy, MedicationStatus status, string? stopReason, string? nplId,
+        DateTimeOffset createdAt, string? createdBy)
     {
-        if (!ValidMetadata(patientId, visitId, createdAt, createdBy) ||
+        if (id == Guid.Empty || !ValidMetadata(patientId, visitId, createdAt, createdBy) ||
             string.IsNullOrWhiteSpace(atcCode) || string.IsNullOrWhiteSpace(substance) ||
             string.IsNullOrWhiteSpace(drugName) || string.IsNullOrWhiteSpace(strength) ||
             string.IsNullOrWhiteSpace(form) || string.IsNullOrWhiteSpace(dose) ||
@@ -69,7 +88,7 @@ public sealed class Medication : ClinicalRecord<Medication>
             return Result<Medication>.Failure(new Error("Medication.Invalid", "Läkemedelsordinationen är ogiltig."));
         }
 
-        return Result<Medication>.Success(new Medication(patientId, visitId, atcCode.Trim(), substance.Trim(),
+        return Result<Medication>.Success(new Medication(id, patientId, visitId, atcCode.Trim(), substance.Trim(),
             drugName.Trim(), strength.Trim(), form.Trim(), dose.Trim(), frequency.Trim(), route.Trim(), startDate,
             endDate, diagnosisId, prescribedBy.Trim(), status, stopReason, nplId, createdAt, createdBy!.Trim()));
     }

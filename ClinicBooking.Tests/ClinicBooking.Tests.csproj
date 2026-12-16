@@ -13,6 +13,8 @@
 		<!-- Om någon av testerna använder entiteter från Domain‑lagret,
          lägg även till den här: -->
 		<ProjectReference Include="..\ClinicBooking.Domain\ClinicBooking.Domain.csproj" />
+		<ProjectReference Include="..\ClinicBooking.Infrastructure\ClinicBooking.Infrastructure.csproj" />
+		<ProjectReference Include="..\src\ClinicBooking.Web\ClinicBooking.Web.csproj" />
 	</ItemGroup>
 
 	<!--  ==== NuGet‑paket för testning ====  -->
@@ -22,6 +24,7 @@
 		<PackageReference Include="xunit.runner.visualstudio" Version="2.*" />
 		<PackageReference Include="Moq" Version="4.*" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.*" />
+		<PackageReference Include="bunit" Version="1.*" />
 	</ItemGroup>
 
 </Project>

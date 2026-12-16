@@ -8,8 +8,13 @@ public abstract class ClinicalRecord : Entity<Guid>
     private byte[] _rowVersion = [];
 
     protected ClinicalRecord(Guid patientId, Guid? visitId, DateTimeOffset createdAt, string createdBy)
+        : this(Guid.NewGuid(), patientId, visitId, createdAt, createdBy)
     {
-        Id = Guid.NewGuid();
+    }
+
+    protected ClinicalRecord(Guid id, Guid patientId, Guid? visitId, DateTimeOffset createdAt, string createdBy)
+    {
+        Id = id;
         PatientId = patientId;
         VisitId = visitId;
         CreatedAt = createdAt;
@@ -89,6 +94,9 @@ public abstract class ClinicalRecord : Entity<Guid>
         ModifiedBy = replacement.CreatedBy;
         return Result.Success();
     }
+
+    /// <summary>Links a source record to a replacement without changing either clinical payload.</summary>
+    public Result ReplaceWith(ClinicalRecord replacement) => MarkReplacedBy(replacement);
 }
 
 /// <summary>Provides type-safe replacement for a clinical record.</summary>
@@ -96,6 +104,11 @@ public abstract class ClinicalRecord<TRecord> : ClinicalRecord where TRecord : C
 {
     protected ClinicalRecord(Guid patientId, Guid? visitId, DateTimeOffset createdAt, string createdBy)
         : base(patientId, visitId, createdAt, createdBy)
+    {
+    }
+
+    protected ClinicalRecord(Guid id, Guid patientId, Guid? visitId, DateTimeOffset createdAt, string createdBy)
+        : base(id, patientId, visitId, createdAt, createdBy)
     {
     }
 

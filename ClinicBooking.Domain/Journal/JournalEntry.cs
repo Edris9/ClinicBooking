@@ -7,7 +7,13 @@ public sealed class JournalEntry : ClinicalRecord
 {
     private JournalEntry(Guid patientId, Guid? visitId, string rawText, string editedText, string language,
         string model, string modelVersion, DateTimeOffset createdAt, string createdBy)
-        : base(patientId, visitId, createdAt, createdBy)
+        : this(Guid.NewGuid(), patientId, visitId, rawText, editedText, language, model, modelVersion,
+            createdAt, createdBy)
+    { }
+
+    private JournalEntry(Guid id, Guid patientId, Guid? visitId, string rawText, string editedText,
+        string language, string model, string modelVersion, DateTimeOffset createdAt, string createdBy)
+        : base(id, patientId, visitId, createdAt, createdBy)
     {
         RawText = rawText;
         EditedText = editedText;
@@ -36,15 +42,23 @@ public sealed class JournalEntry : ClinicalRecord
     /// <summary>Creates a draft; no AI-generated content is implicitly signed.</summary>
     public static Result<JournalEntry> Create(Guid patientId, Guid? visitId, string? rawText, string? editedText,
         string? language, string? model, string? modelVersion, DateTimeOffset createdAt, string? createdBy)
+        => Create(Guid.NewGuid(), patientId, visitId, rawText, editedText, language, model, modelVersion,
+            createdAt, createdBy);
+
+    /// <summary>Creates a dictation from a trusted import while preserving its source identifier.</summary>
+    public static Result<JournalEntry> Create(Guid id, Guid patientId, Guid? visitId, string? rawText,
+        string? editedText, string? language, string? model, string? modelVersion, DateTimeOffset createdAt,
+        string? createdBy)
     {
-        if (!ValidMetadata(patientId, visitId, createdAt, createdBy) || rawText is null || editedText is null ||
+        if (id == Guid.Empty || !ValidMetadata(patientId, visitId, createdAt, createdBy) ||
+            rawText is null || editedText is null ||
             string.IsNullOrWhiteSpace(language) || string.IsNullOrWhiteSpace(model) ||
             string.IsNullOrWhiteSpace(modelVersion))
         {
             return Result<JournalEntry>.Failure(new Error("JournalEntry.Invalid", "Ogiltigt diktat."));
         }
 
-        return Result<JournalEntry>.Success(new JournalEntry(patientId, visitId, rawText, editedText,
+        return Result<JournalEntry>.Success(new JournalEntry(id, patientId, visitId, rawText, editedText,
             language, model, modelVersion, createdAt, createdBy!.Trim()));
     }
 

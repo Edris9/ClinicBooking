@@ -5,8 +5,17 @@ namespace ClinicBooking.Web.Components.Layout;
 /// <summary>Provides the shared application layout and theme controls.</summary>
 public partial class MainLayout
 {
+    [Microsoft.AspNetCore.Components.Inject]
+    public Microsoft.Extensions.Configuration.IConfiguration Configuration { get; set; } = null!;
+
     private bool _drawerOpen = true;
     private bool _isDarkMode;
+    private bool _aiDictationEnabled;
+
+    protected override void OnInitialized()
+    {
+        _aiDictationEnabled = Configuration.GetValue<bool>("Features:AiDictation");
+    }
 
     private readonly MudBlazor.MudTheme _theme = new()
     {

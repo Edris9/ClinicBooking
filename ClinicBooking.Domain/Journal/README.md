@@ -6,6 +6,7 @@ Innehåller påbörjade domänregler för patientidentifiering och journalanteck
 - PatientIdentifier.cs och ReserveNumber.cs: explicita identitetstyper och lokalt reservnummer.
 - Address.cs: gemensamt värdeobjekt för patientens adresser.
 - JournalPatient.cs: journalens separata patientidentitet och mjukradering.
+- JournalUser.cs: separat användarmetadata utan autentiseringsuppgifter.
 - PatientContact.cs: kontaktuppgifter och adresser.
 - PatientDetails.cs: demografi, närstående, ställföreträdare, vårdrelation, samtycke, försäkring och flaggor.
 - ClinicalRecord.cs: gemensamma metadata och regler för ersättning av kliniska poster.
@@ -38,4 +39,6 @@ Mjukradering markerar posten och bevarar innehållet; databasfilter tillkommer i
 AuditLog är oföränderlig i domänen; lagrets append-only-skydd och läsloggning tillkommer i senare faser.
 RowVersion är en databasskapad token; mappning och samtidighetskontroll tillkommer i Fas 3.
 ## Status
-◻ Domänobjekten finns; databasens garantier och fullständig integration återstår i senare faser.
+✔ Vaccination, Procedure, Referral och Document finns i domänen och databasmappningen.
+✔ EntityDescriptor-registrering och generell UI finns för samtliga fyra entiteter.
+Kvar för dessa entiteter: ingen domän- eller descriptorimplementering.

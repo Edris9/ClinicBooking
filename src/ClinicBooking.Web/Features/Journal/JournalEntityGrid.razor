@@ -1,0 +1,157 @@
+@typeparam TEntity where TEntity : Entity<Guid>
+@using ClinicBooking.Application.Journal.Records
+@implements IDisposable
+@inject IMediator Mediator
+@inject IJournalUserContext User
+@inject SelectedPatientState PatientState
+
+@if (PatientState.Selected is null)
+{
+    <EmptyState Title="Välj patient"
+                Message="Patientval styr journalens poster."
+                ActionText="Välj patient"
+                Href="/patients" />
+}
+else
+{
+    <div class="d-flex align-center justify-space-between mb-3">
+        <MudText Typo="Typo.h6">@Descriptor.Title</MudText>
+        <div class="d-flex align-center gap-2">
+            <MudSwitch T="bool" @bind-Value="_includeHistory" Color="Color.Primary"
+                       Label="Hela historiken" @bind-Value:after="LoadAsync" />
+            <MudButton StartIcon="@Icons.Material.Filled.Add" Variant="Variant.Filled"
+                       Color="Color.Primary" OnClick="Create">Ny</MudButton>
+        </div>
+    </div>
+
+    <EntityDialog TItem="TEntity"
+                  Open="_dialogOpen"
+                  Descriptor="Descriptor"
+                  Existing="_editing"
+                  Saved="SaveAsync"
+                  Closed="CloseDialog" />
+
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-3">@_error</MudAlert>
+    }
+
+    @if (_loading)
+    {
+        <MudProgressLinear Indeterminate="true" />
+    }
+    else
+    {
+        <DataTable TItem="TEntity"
+                   Items="_items"
+                   Columns="Descriptor.Columns"
+                   EditRequested="Edit"
+                   DeleteRequested="DeleteAsync" />
+    }
+}
+
+@code {
+    private readonly List<TEntity> _items = [];
+    private bool _loading;
+    private bool _includeHistory;
+    private bool _dialogOpen;
+    private TEntity? _editing;
+    private string? _error;
+
+    [Parameter, EditorRequired] public EntityDescriptor<TEntity> Descriptor { get; set; } = null!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        PatientState.Changed += StateChanged;
+        await LoadAsync();
+    }
+
+    private async void StateChanged() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        if (PatientState.Selected is null)
+        {
+            _items.Clear();
+            return;
+        }
+
+        _loading = true;
+        _error = null;
+        var result = await Mediator.Send(new ListJournalEntitiesQuery<TEntity>(
+            PatientState.Selected.Id, _includeHistory, 1, 100));
+        if (result.IsFailure)
+        {
+            _error = result.Error?.Message ?? "Poster kunde inte hämtas.";
+        }
+        else
+        {
+            _items.Clear();
+            _items.AddRange(result.Value!.Items);
+        }
+        _loading = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void Create()
+    {
+        _editing = default;
+        _dialogOpen = true;
+    }
+
+    private void Edit(TEntity entity)
+    {
+        _editing = entity;
+        _dialogOpen = true;
+    }
+
+    private void CloseDialog()
+    {
+        _dialogOpen = false;
+        _editing = default;
+    }
+
+    private async Task SaveAsync(IReadOnlyDictionary<string, string> values)
+    {
+        var patient = PatientState.Selected!;
+        if (_editing is JournalEntry { IsSigned: true } signed)
+        {
+            var addendum = await Mediator.Send(new AddJournalAddendumCommand(
+                signed.Id, values[JournalFieldNames.EditedText]));
+            _error = addendum.IsFailure ? addendum.Error?.Message : null;
+        }
+        else
+        {
+            var entity = Descriptor.Build(patient.Id, patient.ClinicId, values, User.UserId);
+            if (entity is null)
+            {
+                _error = "Formuläret innehåller ogiltiga värden.";
+                return;
+            }
+
+            var result = _editing is null
+                ? await Mediator.Send(new CreateJournalEntityCommand<TEntity>(entity))
+                : await Mediator.Send(new UpdateJournalEntityCommand<TEntity>(_editing.Id, entity));
+            _error = result.IsFailure ? result.Error?.Message : null;
+        }
+
+        if (_error is null)
+        {
+            CloseDialog();
+            await LoadAsync();
+        }
+    }
+
+    private async Task DeleteAsync(TEntity entity)
+    {
+        var result = await Mediator.Send(new SoftDeleteJournalEntityCommand<TEntity>(entity.Id));
+        _error = result.IsFailure ? result.Error?.Message : null;
+        if (_error is null)
+        {
+            await LoadAsync();
+        }
+    }
+
+    public void Dispose() => PatientState.Changed -= StateChanged;
+}
+

@@ -10,4 +10,8 @@ public sealed record PatientContact(
     string? WorkPhone,
     string? Email,
     string? PreferredContactMethod,
-    bool MayLeaveMessage);
+    bool MayLeaveMessage,
+    string? UnstructuredAddress = null)
+{
+    private PatientContact() : this(null, null, null, null, null, null, null, null, false, null) { }
+}

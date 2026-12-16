@@ -42,7 +42,7 @@ DATABAS
 - Lösenord via dotnet user-secrets, aldrig i appsettings eller Git. Bygg
   anslutningssträngen med SqlConnectionStringBuilder (lösenordet har specialtecken).
   TrustServerCertificate=true endast i Development.
-- Seed från CSV i D:\ttslocall\DATA (patients, users, visits, diagnoses, medications,
+- Seed från CSV i repositoryts data\-mapp (patients, users, visits, diagnoses, medications,
   allergies, measurements, dictations) med riktiga datatyper, primär- och främmande
   nycklar och index på PatientId och datum. Idempotent, endast Development.
 - Migrationer per DbContext. Datum i UTC i databasen, Europe/Stockholm i UI.

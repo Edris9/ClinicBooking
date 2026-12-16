@@ -1,0 +1,11 @@
+patient_id,personnummer,first_name,last_name,birth_date,sex,phone,address,clinic_id,created_at,active
+f7d4a8d7-162f-44e5-98a2-03e08b62e0e6,19850412-1058,Erik,Nyström,1985-04-12,M,070-1234501,"Storgatan 14, Göteborg",6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-01-10,true
+887de81f-4e9d-4b64-99de-a6383de2c334,19920923-3321,Linnéa,Sjöberg,1992-09-23,K,070-1234502,"Björkvägen 8, Mölndal",6e565cf4-0477-496e-bfdc-fe9d53bc532c,2021-11-05,true
+a6f630e2-96d5-4f3e-818e-f21711bb6289,19640218-1810,Anders,Källström,1964-02-18,M,070-1234503,"Kyrkogatan 22, Partille",6e565cf4-0477-496e-bfdc-fe9d53bc532c,2021-06-15,true
+65690150-98aa-478c-92a8-3d7c107633dc,19981203-9602,Sofia,Lindqvist,1998-12-03,K,070-1234504,"Ängsvägen 5, Kungälv",6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-02-20,true
+5b049533-0405-422b-aad9-1da7cc9432f8,19780730-0138,Marcus,Holmgren,1978-07-30,M,070-1234505,"Tallstigen 11, Lerum",6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-05-12,true
+a77f6a6c-295c-4966-8f37-69a2a9ef3296,19551114-3885,Elin,Bäckström,1955-11-14,K,070-1234506,"Hamngatan 3, Göteborg",6e565cf4-0477-496e-bfdc-fe9d53bc532c,2021-03-01,true
+faa81d8e-c75c-4110-8c19-b6860ddce3ac,19890627-0834,Oskar,Vesterlund,1989-06-27,M,070-1234507,"Skogsgatan 19, Alingsås",6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-08-14,true
+1bc7eeee-4e29-41ae-a449-facafc569cf0,19710309-8626,Hanna,Dahlqvist,1971-03-09,K,070-1234508,"Parkvägen 40, Göteborg",6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-09-01,true
+32904861-44a4-4772-8926-30532524bf9e,20010819-7956,Viktor,Sandberg,2001-08-19,M,070-1234509,"Linnégatan 7, Göteborg",6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-01-15,true
+581ed2d5-33bf-4f4f-b805-c8aa3a0a633f,19490525-0265,Kerstin,Åkesson,1949-05-25,K,070-1234510,"Sjövägen 12, Kungsbacka",6e565cf4-0477-496e-bfdc-fe9d53bc532c,2021-09-10,false

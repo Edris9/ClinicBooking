@@ -12,13 +12,15 @@ public sealed class JournalPatient : Entity<Guid>
     private byte[] _rowVersion = [];
 
     private JournalPatient(Guid id, PatientIdentifier identifier, string firstName, string lastName,
-        DateOnly birthDate, DateTimeOffset createdAt, string createdBy)
+        DateOnly birthDate, Guid clinicId, bool isActive, DateTimeOffset createdAt, string createdBy)
     {
         Id = id;
         Identifier = identifier;
         FirstName = firstName;
         LastName = lastName;
         BirthDate = birthDate;
+        ClinicId = clinicId;
+        IsActive = isActive;
         CreatedAt = createdAt;
         CreatedBy = createdBy;
     }
@@ -27,11 +29,15 @@ public sealed class JournalPatient : Entity<Guid>
     public string FirstName { get; }
     public string LastName { get; }
     public DateOnly BirthDate { get; }
+    public Guid ClinicId { get; }
+    public bool IsActive { get; private set; }
     public DateTimeOffset CreatedAt { get; }
     public string CreatedBy { get; }
     public DateTimeOffset? ModifiedAt { get; private set; }
     public string? ModifiedBy { get; private set; }
     public bool IsDeleted { get; private set; }
+    /// <summary>Indicates that the identifier belongs to synthetic test data.</summary>
+    public bool IsTestIdentity { get; private set; }
     /// <summary>Database-generated concurrency token; returned as a defensive copy.</summary>
     public byte[] RowVersion => (byte[])_rowVersion.Clone();
     public PatientContact? Contact { get; private set; }
@@ -45,7 +51,15 @@ public sealed class JournalPatient : Entity<Guid>
 
     /// <summary>Creates a patient with a caller-provided pseudonym and validated identity.</summary>
     public static Result<JournalPatient> Create(Guid id, PatientIdentifier? identifier, string? firstName,
-        string? lastName, DateOnly birthDate, DateTimeOffset createdAt, string? createdBy)
+        string? lastName, DateOnly birthDate, DateTimeOffset createdAt, string? createdBy,
+        bool isTestIdentity = false)
+        => Create(id, identifier, firstName, lastName, birthDate, Guid.Empty, true, createdAt, createdBy,
+            isTestIdentity);
+
+    /// <summary>Creates an imported patient while preserving clinic membership and active state.</summary>
+    public static Result<JournalPatient> Create(Guid id, PatientIdentifier? identifier, string? firstName,
+        string? lastName, DateOnly birthDate, Guid clinicId, bool isActive, DateTimeOffset createdAt,
+        string? createdBy, bool isTestIdentity = false)
     {
         if (id == Guid.Empty || identifier is null || string.IsNullOrWhiteSpace(firstName) ||
             string.IsNullOrWhiteSpace(lastName) || birthDate == default ||
@@ -71,8 +85,12 @@ public sealed class JournalPatient : Entity<Guid>
             }
         }
 
-        return Result<JournalPatient>.Success(new JournalPatient(id, identifier, firstName.Trim(),
-            lastName.Trim(), birthDate, createdAt, createdBy.Trim()));
+        var patient = new JournalPatient(id, identifier, firstName.Trim(),
+            lastName.Trim(), birthDate, clinicId, isActive, createdAt, createdBy.Trim())
+        {
+            IsTestIdentity = isTestIdentity
+        };
+        return Result<JournalPatient>.Success(patient);
     }
 
     /// <summary>Replaces contact details on an active patient and records the change.</summary>
