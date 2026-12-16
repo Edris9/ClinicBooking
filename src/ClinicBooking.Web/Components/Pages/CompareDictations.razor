@@ -1,0 +1,13 @@
+@page "/compare-dictations"
+@inject SelectedPatientState PatientState
+
+<PageTitle>Jämför ändringsförslag</PageTitle>
+@if (PatientState.Selected is null)
+{
+    <EmptyState Title="Välj patient" Message="Välj vilken patients förslag som ska granskas."
+                ActionText="Välj patient" Href="/patients" />
+}
+else
+{
+    <ProposalReview PatientId="@PatientState.Selected.Id" />
+}

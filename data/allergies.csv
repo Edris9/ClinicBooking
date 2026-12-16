@@ -1,0 +1,5 @@
+allergy_id,patient_id,substance,reaction,severity,noted_date,status
+2cfc1368-f9e3-4a6e-a6d2-0a409ac22fe5,f7d4a8d7-162f-44e5-98a2-03e08b62e0e6,Sertralin,Generaliserat makulopapulöst exantem och klåda,Måttlig,2022-06-15,aktiv
+f5a023e5-a0fe-4afd-99a2-e3f27c50e487,a6f630e2-96d5-4f3e-818e-f21711bb6289,Penicillin V,Urtikaria och svullnad i läppar,Allvarlig,2021-06-20,aktiv
+03cce084-fa13-4f6e-896a-f8ed46ceed80,a77f6a6c-295c-4966-8f37-69a2a9ef3296,Kodein,Uttalat illamående och yrsel,Lindrig,2021-03-10,aktiv
+d97b8b82-8aa7-4f62-ad9d-5ef6270a1ab5,faa81d8e-c75c-4110-8c19-b6860ddce3ac,Björkpollen,Rinit och astmatiska besvär,Måttlig,2023-08-20,aktiv

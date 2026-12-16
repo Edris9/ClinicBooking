@@ -1,0 +1,48 @@
+visit_id,patient_id,user_id,clinic_id,visit_date,visit_type,reason
+87c19d75-358d-4c11-baf9-25ba3d4dc456,f7d4a8d7-162f-44e5-98a2-03e08b62e0e6,5a5f49f6-4a9d-41a5-9d2e-919d8472c801,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-01-15,Nybesök,Nedstämdhet och trötthet sedan tre månader
+055c88d4-93b4-439a-815e-a869517a308d,f7d4a8d7-162f-44e5-98a2-03e08b62e0e6,5a5f49f6-4a9d-41a5-9d2e-919d8472c801,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-03-01,Återbesök,Uppföljning insatt antidepressiv behandling
+696be297-b680-4cff-af68-b7247e98d609,f7d4a8d7-162f-44e5-98a2-03e08b62e0e6,b2b43e37-a2b3-4a45-964d-d86dafbad9fb,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-06-15,Akutbesök,Generaliserat kliande utslag efter doshöjning
+369ebe71-474c-4a90-80e6-31f71d0ce16b,f7d4a8d7-162f-44e5-98a2-03e08b62e0e6,b2b43e37-a2b3-4a45-964d-d86dafbad9fb,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-09-20,Återbesök,Kontroll efter byte till Venlafaxin
+0e5d01d4-6c20-4cd8-85b5-3bec9d0fcbd1,f7d4a8d7-162f-44e5-98a2-03e08b62e0e6,8bd053f6-5e3b-47fe-9f95-427415c7fc18,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-03-10,Terapibesök,KBT-bedömning och uppstart
+88f9ff0d-9a16-4418-b404-c6d1ed4c1757,f7d4a8d7-162f-44e5-98a2-03e08b62e0e6,b2b43e37-a2b3-4a45-964d-d86dafbad9fb,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-02-12,Årskontroll,Årlig psykiatrisk uppföljning
+1877572c-fafd-4ba2-bfc7-6062e879b244,887de81f-4e9d-4b64-99de-a6383de2c334,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2021-11-10,Nybesök,Hjärtklappning och panikattacker
+d63d232f-5328-4ccc-8511-52b9a99d34d7,887de81f-4e9d-4b64-99de-a6383de2c334,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-05-18,Återbesök,Uppföljning paniksyndrom och generaliserad oro
+3c3d2d60-51de-4b3c-af3b-a43c8ab7d806,887de81f-4e9d-4b64-99de-a6383de2c334,8bd053f6-5e3b-47fe-9f95-427415c7fc18,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-01-20,Utredning,Misstanke om neuropsykiatrisk funktionsnedsättning
+6d73318a-bcba-4b9c-a666-d6ef9ec6056c,887de81f-4e9d-4b64-99de-a6383de2c334,b2b43e37-a2b3-4a45-964d-d86dafbad9fb,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-04-12,Diagnosbesök,Återgivning av neuropsykiatrisk utredning
+09ec212c-a990-4cd3-8876-9347fe3578b3,887de81f-4e9d-4b64-99de-a6383de2c334,b663ab2a-a270-4f42-8337-5c4aac7924c6,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-06-01,Sjuksköterskebesök,Kontroll av vitalparametrar och dosjustering
+fafc9d6f-f0c2-4c1f-9541-91eb1d8feac5,887de81f-4e9d-4b64-99de-a6383de2c334,b2b43e37-a2b3-4a45-964d-d86dafbad9fb,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-01-15,Återbesök,Byte av ADHD-läkemedel pga biverkningar
+5831a758-7c01-42dc-acad-71705cb84d59,887de81f-4e9d-4b64-99de-a6383de2c334,b663ab2a-a270-4f42-8337-5c4aac7924c6,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2025-02-10,Årskontroll,"Kontroll av puls, blodtryck och vikt"
+dfdaf553-8b12-4092-bb6e-a8b1c894d295,a6f630e2-96d5-4f3e-818e-f21711bb6289,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2021-06-20,Årskontroll,Kontroll av blodtryck och blodsocker
+556860a4-4e3b-49b1-b785-61f126afdfc3,a6f630e2-96d5-4f3e-818e-f21711bb6289,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-04-10,Återbesök,Blodtryckskontroll
+2c5b0fe6-9310-488f-bbfa-eb8451c4be6e,a6f630e2-96d5-4f3e-818e-f21711bb6289,5a5f49f6-4a9d-41a5-9d2e-919d8472c801,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-11-03,Nybesök,Ökad alkoholkonsumtion och nedstämdhet
+636eac0b-7e25-4115-809a-822a2f0664bd,a6f630e2-96d5-4f3e-818e-f21711bb6289,b663ab2a-a270-4f42-8337-5c4aac7924c6,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-02-01,Sjuksköterskebesök,Uppföljning alkohol och provtagning
+6d314991-a556-42f3-914b-53fcbe6fb255,a6f630e2-96d5-4f3e-818e-f21711bb6289,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-05-12,Årskontroll,Diabeteskontroll
+d41940a9-74b6-4bea-93c5-22f710f22fab,a6f630e2-96d5-4f3e-818e-f21711bb6289,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-09-18,Akutbesök,Akut ländryggssmärta efter lyft
+bfcabef8-ceb4-4986-8a66-e2550397e2e4,a6f630e2-96d5-4f3e-818e-f21711bb6289,5a5f49f6-4a9d-41a5-9d2e-919d8472c801,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-03-15,Återbesök,Uppföljning alkoholberoende
+2436532e-b460-40a5-ad2b-5f687f3a00e2,a6f630e2-96d5-4f3e-818e-f21711bb6289,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-11-20,Årskontroll,Årskontroll hypertoni och diabetes
+9d52d08a-f1e6-480c-ad67-add54b53bf60,65690150-98aa-478c-92a8-3d7c107633dc,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-02-25,Nybesök,Hjärntrötthet och stressymtom
+c6882463-d245-40d3-8628-ec1b9562ecf4,65690150-98aa-478c-92a8-3d7c107633dc,8bd053f6-5e3b-47fe-9f95-427415c7fc18,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-04-05,Terapibesök,Psykologsamtal 1 - psykoedukation och återhämtning
+547aceda-865c-4932-a48e-b7b163726f9b,65690150-98aa-478c-92a8-3d7c107633dc,8bd053f6-5e3b-47fe-9f95-427415c7fc18,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-08-22,Terapibesök,Avslutande psykologsamtal och återgång i arbete
+2089228d-9f53-4450-bb11-fd03ab1f29b8,65690150-98aa-478c-92a8-3d7c107633dc,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-01-18,Återbesök,Uppföljning efter avslutad sjukskrivning
+d165baa0-a7da-4320-963c-e81fb3d59c19,5b049533-0405-422b-aad9-1da7cc9432f8,b2b43e37-a2b3-4a45-964d-d86dafbad9fb,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-05-15,Nybesök,Recidiverande depressioner och hypomana episoder
+7e7c00cc-339b-4a5e-a5eb-7966d7e029d6,5b049533-0405-422b-aad9-1da7cc9432f8,b2b43e37-a2b3-4a45-964d-d86dafbad9fb,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-06-15,Återbesök,Upptrappning Lamotrigin
+4755fa34-1959-4230-8dc7-dc2587c4e020,5b049533-0405-422b-aad9-1da7cc9432f8,b2b43e37-a2b3-4a45-964d-d86dafbad9fb,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-02-10,Akutbesök,Depressivt skov trots Lamotrigin
+2ddeecbf-bb0f-409b-a5d1-952f768e67cd,5b049533-0405-422b-aad9-1da7cc9432f8,b2b43e37-a2b3-4a45-964d-d86dafbad9fb,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-04-01,Återbesök,Justering Kvetiapin
+e4ac1f8c-3d8a-40da-87cc-0f818c283863,5b049533-0405-422b-aad9-1da7cc9432f8,b663ab2a-a270-4f42-8337-5c4aac7924c6,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-05-20,Årskontroll,Metabol kontroll vid antipsykotisk behandling
+56fd0f18-fed0-4e62-a478-74b1e57b4eab,a77f6a6c-295c-4966-8f37-69a2a9ef3296,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2021-03-10,Årskontroll,Kontroll sköldkörtelprover
+3ce91095-1d64-43a7-8d27-145e29a51b0f,a77f6a6c-295c-4966-8f37-69a2a9ef3296,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-09-14,Årskontroll,Provtagning och knäsmärta
+8dbc487c-a09a-4210-9a3a-05b6118edf26,a77f6a6c-295c-4966-8f37-69a2a9ef3296,5a5f49f6-4a9d-41a5-9d2e-919d8472c801,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-11-08,Nybesök,Nedstämdhet efter pensionering
+ab672e3c-76ca-43a3-b440-62c36276c6b9,a77f6a6c-295c-4966-8f37-69a2a9ef3296,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-10-02,Årskontroll,Kontroll TSH och mående
+e93bc7cc-9896-4811-88a6-9acd9a590d14,faa81d8e-c75c-4110-8c19-b6860ddce3ac,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-08-20,Nybesök,Ansträngningsutlöst andfåddhet
+bf0ff627-18bb-438f-a2b2-b3504962b192,faa81d8e-c75c-4110-8c19-b6860ddce3ac,b2b43e37-a2b3-4a45-964d-d86dafbad9fb,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-01-12,Nybesök,Tvångstankar och kontrollritualer sedan tonåren
+ae1c99ad-7a8f-4b48-9139-9276eb9ad5cb,faa81d8e-c75c-4110-8c19-b6860ddce3ac,b2b43e37-a2b3-4a45-964d-d86dafbad9fb,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-04-10,Återbesök,Uppföljning OCD-behandling
+0b9a8c8a-597a-45eb-9c52-3cc2a2a54397,1bc7eeee-4e29-41ae-a449-facafc569cf0,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-09-10,Nybesök,Halvsidig pulserande huvudvärk med aura
+d1df8946-1a96-4595-93ed-c6d67140e947,1bc7eeee-4e29-41ae-a449-facafc569cf0,b2b43e37-a2b3-4a45-964d-d86dafbad9fb,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-03-14,Nybesök,Mardrömmar och flashbacks efter trafikolycka
+b895d047-2a00-4ed5-a873-08e128a5331c,1bc7eeee-4e29-41ae-a449-facafc569cf0,b2b43e37-a2b3-4a45-964d-d86dafbad9fb,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-06-20,Återbesök,Uppföljning PTSD
+31516a03-8708-4830-8d0f-01a10bd9ef9a,1bc7eeee-4e29-41ae-a449-facafc569cf0,8bd053f6-5e3b-47fe-9f95-427415c7fc18,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-01-30,Terapibesök,Traumafokuserad KBT - avslut
+0b2855be-7690-4137-adae-86f2880eb7b8,32904861-44a4-4772-8926-30532524bf9e,5a5f49f6-4a9d-41a5-9d2e-919d8472c801,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-01-20,Nybesök,Uttalad ångest i sociala situationer och studier
+10101d09-57bf-4212-8169-7430df8fcddb,32904861-44a4-4772-8926-30532524bf9e,8bd053f6-5e3b-47fe-9f95-427415c7fc18,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-04-15,Terapibesök,KBT-behandling social ångest
+35f91f87-dd33-437b-8dd9-2c52c6dcae4a,32904861-44a4-4772-8926-30532524bf9e,5a5f49f6-4a9d-41a5-9d2e-919d8472c801,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2024-11-05,Återbesök,Uppföljning studier och social fobi
+e8756084-f23a-4347-b5cf-945c7f44ade5,581ed2d5-33bf-4f4f-b805-c8aa3a0a633f,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2021-09-15,Nybesök,Oregelbunden puls upptäckt vid hälsokontroll
+752b420c-7b89-4afe-b466-1a03d91f6e30,581ed2d5-33bf-4f4f-b805-c8aa3a0a633f,5a5f49f6-4a9d-41a5-9d2e-919d8472c801,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2022-08-10,Nybesök,Nedstämdhet efter makens bortgång
+d0def208-40ac-4c02-ad88-1ce72ef36544,581ed2d5-33bf-4f4f-b805-c8aa3a0a633f,78565b67-9277-4f39-8269-55538a12cdf3,6e565cf4-0477-496e-bfdc-fe9d53bc532c,2023-09-01,Årskontroll,Avslutande kontroll inför flytt till annan region

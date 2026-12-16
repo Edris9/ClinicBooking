@@ -1,0 +1,16 @@
+@page "/medicine-overview"
+@inject IJournalDescriptorRegistry Registry
+
+<PageTitle>Medicinöversikt</PageTitle>
+<MudText Typo="Typo.h4" Class="mb-3">Medicinöversikt</MudText>
+@if (Registry.Find(JournalEntityNames.Medication) is { } descriptor)
+{
+    <DynamicComponent Type="descriptor.GridComponentType"
+                      Parameters="GetParameters(descriptor)" />
+}
+
+@code {
+    private static Dictionary<string, object?> GetParameters(IEntityDescriptor descriptor) =>
+        new() { ["Descriptor"] = descriptor };
+}
+

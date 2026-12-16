@@ -1,0 +1,246 @@
+@using ClinicBooking.Application.Journal.Proposals
+@using ClinicBooking.Application.Journal.Records
+@implements IDisposable
+@inject IMediator Mediator
+@inject IProposalDiffBuilder DiffBuilder
+@inject IProposalEntityDescriptorRegistry Descriptors
+
+<PatientBanner />
+@if (_loading)
+{
+    <MudProgressLinear Indeterminate="true" />
+}
+else if (_proposal is null)
+{
+    <EmptyState Title="Väntar på förslag" Message="Nya förslag visas här automatiskt." />
+}
+else
+{
+    <MudPaper Class="pa-4 mb-3" Outlined="true">
+        <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween">
+            <MudText Typo="Typo.h5">Granska ändringsförslag</MudText>
+            <MudChip T="string" Color="@StatusColor">@DisplayStatus</MudChip>
+        </MudStack>
+        <MudText Typo="Typo.body2">
+            Källa: @_proposal.Source · Tidpunkt: @_proposal.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")
+        </MudText>
+    </MudPaper>
+
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <MudAlert Severity="Severity.Error" Class="mb-3">@_error</MudAlert>
+    }
+
+    <MudStack Row="true" Class="mb-3" Spacing="2">
+        <MudCheckBox T="bool" @bind-Value="_hideUnchanged" Label="Dölj oförändrade" />
+        <MudSpacer />
+        <MudButton Variant="Variant.Outlined" Color="Color.Success" OnClick="ApproveAll">
+            Godkänn alla
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Error" OnClick="RejectAll">
+            Avvisa alla
+        </MudButton>
+        <MudButton Variant="Variant.Outlined" OnClick="ApproveSelected">Godkänn valda</MudButton>
+    </MudStack>
+
+    @foreach (var group in VisibleChanges.GroupBy(change => change.TargetEntity))
+    {
+        <MudText Typo="Typo.h6" Class="mt-4 mb-2">
+            @(Descriptors.Find(group.Key)?.DisplayName ?? group.Key)
+        </MudText>
+        <MudGrid>
+            <MudItem xs="12" md="8">
+                <DataTable TItem="FieldChange"
+                           Items="group.ToArray()"
+                           Columns="_columns"
+                           ShowCrudActions="false"
+                           RowClassFunc="RowClass">
+                    <AdditionalActions Context="change">
+                        <MudCheckBox T="bool"
+                                     Value="@_selected.Contains(ChangeKey(change))"
+                                     ValueChanged="value => Select(change, value)"
+                                     aria-label="@($"Välj {change.DisplayName}")" />
+                        @if (change.HasConflict)
+                        {
+                            <MudChip T="string" Color="Color.Error" Size="Size.Small">Konflikt</MudChip>
+                        }
+                        <MudButtonGroup Size="Size.Small" Variant="Variant.Outlined">
+                            <MudButton Color="Color.Success"
+                                       Disabled="@change.HasConflict"
+                                       OnClick="() => SetDecision(change, FieldReviewDecision.Accept)">Godkänn</MudButton>
+                            <MudButton Color="Color.Error"
+                                       OnClick="() => SetDecision(change, FieldReviewDecision.Reject)">Avvisa</MudButton>
+                        </MudButtonGroup>
+                    </AdditionalActions>
+                </DataTable>
+            </MudItem>
+            <MudItem xs="12" md="4">
+                <MudPaper Class="pa-3" Outlined="true">
+                    <MudText Typo="Typo.subtitle2">Källtext</MudText>
+                    <MudText Typo="Typo.body2">@group.First().SourceText</MudText>
+                </MudPaper>
+            </MudItem>
+        </MudGrid>
+    }
+
+    <MudButton Color="Color.Primary" Variant="Variant.Filled" Class="mt-4"
+               Disabled="@(!CanSign)" OnClick="SaveAsync">
+        Signera och spara
+    </MudButton>
+}
+
+@code {
+    [Parameter, EditorRequired] public Guid PatientId { get; set; }
+
+    private static readonly IReadOnlyList<EntityColumn<FieldChange>> _columns =
+    [
+        new("Fält", change => change.DisplayName),
+        new("Gammalt värde", change => change.OldValue ?? "–"),
+        new("Nytt värde", change => change.NewValue ?? "–"),
+        new("Typ", change => change.HasConflict ? "Konflikt" : change.ChangeKind.ToString()),
+        new("Säkerhet", change => change.Confidence?.ToString("P0") ?? "–")
+    ];
+
+    private readonly HashSet<(Guid, string)> _selected = [];
+    private ChangeProposal? _proposal;
+    private IReadOnlyList<FieldChange> _changes = [];
+    private bool _hideUnchanged = true;
+    private bool _loading = true;
+    private string? _error;
+    private Timer? _refreshTimer;
+
+    private IReadOnlyList<FieldChange> VisibleChanges =>
+        _hideUnchanged
+            ? _changes.Where(change => change.ChangeKind != ChangeKind.Unchanged).ToArray()
+            : _changes;
+    private bool CanSign => _proposal?.Status == ChangeProposalStatus.Draft &&
+        _changes.All(change => change.Decision != FieldReviewDecision.Pending) &&
+        _changes.All(change => !change.HasConflict);
+    private string DisplayStatus => _changes.Any(change => change.HasConflict)
+        ? "Konflikt"
+        : _proposal?.Status switch
+        {
+            ChangeProposalStatus.Accepted => "Klart",
+            ChangeProposalStatus.Rejected => "Avslutat",
+            _ => "Nytt förslag finns"
+        };
+    private Color StatusColor => _changes.Any(change => change.HasConflict)
+        ? Color.Error
+        : _proposal?.Status == ChangeProposalStatus.Accepted ? Color.Success : Color.Info;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadAsync();
+        _refreshTimer ??= new Timer(_ => _ = InvokeAsync(RefreshAsync), null,
+            TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(3));
+    }
+
+    private async Task RefreshAsync()
+    {
+        await LoadAsync(preserveDecisions: true);
+        StateHasChanged();
+    }
+
+    private async Task LoadAsync(bool preserveDecisions = false)
+    {
+        var previous = preserveDecisions
+            ? _changes.ToDictionary(ChangeKey, change => change.Decision)
+            : null;
+        _loading = !preserveDecisions;
+        var result = await Mediator.Send(new ListJournalEntitiesQuery<ChangeProposal>(
+            PatientId, true, 1, 100));
+        if (result.IsFailure)
+        {
+            _error = result.Error?.Message;
+            _loading = false;
+            return;
+        }
+
+        _proposal = result.Value!.Items
+            .OrderByDescending(proposal => proposal.CreatedAt)
+            .FirstOrDefault();
+        if (_proposal is null)
+        {
+            _changes = [];
+            _loading = false;
+            return;
+        }
+
+        var diff = await DiffBuilder.BuildAsync(_proposal, default);
+        _error = diff.IsFailure ? diff.Error?.Message : null;
+        _changes = diff.IsSuccess ? diff.Value! : [];
+        if (previous is not null)
+        {
+            foreach (var change in _changes.Where(change => previous.ContainsKey(ChangeKey(change))))
+            {
+                change.Decision = previous[ChangeKey(change)];
+            }
+        }
+        _loading = false;
+    }
+
+    private void SetDecision(FieldChange change, FieldReviewDecision decision)
+    {
+        change.Decision = decision;
+        _error = null;
+    }
+
+    private void ApproveAll()
+    {
+        foreach (var change in _changes.Where(change => !change.HasConflict))
+        {
+            change.Decision = FieldReviewDecision.Accept;
+        }
+    }
+
+    private void RejectAll()
+    {
+        foreach (var change in _changes)
+        {
+            change.Decision = FieldReviewDecision.Reject;
+        }
+    }
+
+    private void ApproveSelected()
+    {
+        foreach (var change in _changes.Where(change => _selected.Contains(ChangeKey(change)) &&
+                     !change.HasConflict))
+        {
+            change.Decision = FieldReviewDecision.Accept;
+        }
+    }
+
+    private void Select(FieldChange change, bool selected)
+    {
+        if (selected)
+        {
+            _selected.Add(ChangeKey(change));
+        }
+        else
+        {
+            _selected.Remove(ChangeKey(change));
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_proposal is null || !CanSign)
+        {
+            return;
+        }
+
+        var result = await Mediator.Send(new AcceptChangeProposalCommand(
+            _proposal.Id,
+            _changes.Select(change => new ProposalFieldDecision(
+                change.ProposalItemId, change.FieldName, change.Decision)).ToArray()));
+        _error = result.IsFailure ? result.Error?.Message : null;
+        await LoadAsync();
+    }
+
+    private static (Guid, string) ChangeKey(FieldChange change) =>
+        (change.ProposalItemId, change.FieldName);
+    private static string RowClass(FieldChange change, int _) =>
+        change.ChangeKind == ChangeKind.Unchanged ? string.Empty : "proposal-changed";
+
+    public void Dispose() => _refreshTimer?.Dispose();
+}

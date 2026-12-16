@@ -1,0 +1,36 @@
+@baseUrl = http://127.0.0.1:5036
+@ingestKey = replace-with-user-secret
+
+### Submit a proposal (201)
+POST {{baseUrl}}/internal/change-proposals
+X-Internal-Api-Key: {{ingestKey}}
+Content-Type: application/json
+
+{
+  "patientId": "f7d4a8d7-162f-44e5-98a2-03e08b62e0e6",
+  "source": "Fake",
+  "items": [
+    {
+      "targetEntity": "Diagnosis",
+      "operation": "Replace",
+      "targetId": "f3838725-319b-49af-b6cc-b8cf85a2ba17",
+      "fields": {
+        "Code": "F33.2",
+        "Description": "Svår depressiv episod",
+        "Status": "Active",
+        "VisitId": "369ebe71-474c-4a90-80e6-31f71d0ce16b",
+        "OnsetDate": "2025-03-01",
+        "Notes": "Test"
+      },
+      "confidence": 0.94,
+      "sourceText": "Diagnos F33.2"
+    }
+  ],
+  "isTestData": true
+}
+
+### Missing key (401)
+POST {{baseUrl}}/internal/change-proposals
+Content-Type: application/json
+
+{}

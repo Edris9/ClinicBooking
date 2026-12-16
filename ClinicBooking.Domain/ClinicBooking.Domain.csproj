@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\src\ClinicBooking.SharedKernel\ClinicBooking.SharedKernel.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -1,0 +1,83 @@
+@page "/change-proposals"
+@using ClinicBooking.Application.Journal.Proposals
+@using ClinicBooking.Application.Journal.Records
+@inject SelectedPatientState PatientState
+@inject IMediator Mediator
+
+<PageTitle>Ändringsförslag</PageTitle>
+<MudText Typo="Typo.h4" Class="mb-3">Granska ändringsförslag</MudText>
+@if (PatientState.Selected is null)
+{
+    <EmptyState Title="Välj patient" Message="Förslag visas först för vald patient."
+                ActionText="Välj patient" Href="/patients" />
+}
+else
+{
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <MudAlert Severity="Severity.Error">@_error</MudAlert>
+    }
+    <DataTable TItem="ChangeProposal"
+               Items="_proposals"
+               Columns="_columns"
+               ShowCrudActions="false">
+        <AdditionalActions Context="proposal">
+            @foreach (var item in proposal.Items)
+            {
+                <MudText Typo="Typo.caption">@item.Operation @item.TargetEntity</MudText>
+            }
+            <MudButton Size="Size.Small" Color="Color.Success" Variant="Variant.Filled"
+                       Disabled="@(proposal.Status != ChangeProposalStatus.Draft)"
+                       OnClick="() => DecideAsync(proposal, true)">Godkänn</MudButton>
+            <MudButton Size="Size.Small" Color="Color.Error" Variant="Variant.Outlined"
+                       Disabled="@(proposal.Status != ChangeProposalStatus.Draft)"
+                       OnClick="() => DecideAsync(proposal, false)">Avvisa</MudButton>
+        </AdditionalActions>
+    </DataTable>
+}
+
+@code {
+    private readonly List<ChangeProposal> _proposals = [];
+    private readonly IReadOnlyList<EntityColumn<ChangeProposal>> _columns =
+    [
+        new("Källa", item => item.Source.ToString()),
+        new("Status", item => item.Status.ToString()),
+        new("Skapad", item => item.CreatedAt.ToString("yyyy-MM-dd")),
+        new("Rader", item => item.Items.Count.ToString())
+    ];
+    private string? _error;
+
+    protected override Task OnParametersSetAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        if (PatientState.Selected is null)
+        {
+            return;
+        }
+
+        var result = await Mediator.Send(new ListJournalEntitiesQuery<ChangeProposal>(
+            PatientState.Selected.Id, true, 1, 100));
+        if (result.IsFailure)
+        {
+            _error = result.Error?.Message;
+            return;
+        }
+
+        _proposals.Clear();
+        _proposals.AddRange(result.Value!.Items);
+    }
+
+    private async Task DecideAsync(ChangeProposal proposal, bool accept)
+    {
+        var result = accept
+            ? await Mediator.Send(new AcceptChangeProposalCommand(proposal.Id))
+            : await Mediator.Send(new RejectChangeProposalCommand(proposal.Id));
+        _error = result.IsFailure ? result.Error?.Message : null;
+        if (_error is null)
+        {
+            await LoadAsync();
+        }
+    }
+}
+

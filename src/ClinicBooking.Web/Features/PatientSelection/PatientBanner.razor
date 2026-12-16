@@ -1,0 +1,25 @@
+@inject SelectedPatientState PatientState
+@implements IDisposable
+
+@if (PatientState.Selected is { } patient)
+{
+    <MudChip T="string" Color="@(patient.IsActive ? Color.Success : Color.Default)"
+             Icon="@Icons.Material.Filled.Person"
+             OnClose="Clear">
+        @patient.FirstName @patient.LastName · @patient.MaskedIdentifier
+    </MudChip>
+}
+else
+{
+    <MudButton Href="/patients" Variant="Variant.Outlined" Color="Color.Inherit"
+               StartIcon="@Icons.Material.Filled.PersonSearch">
+        Välj patient
+    </MudButton>
+}
+
+@code {
+    protected override void OnInitialized() => PatientState.Changed += StateHasChanged;
+    private void Clear(MudChip<string> _) => PatientState.Clear();
+    public void Dispose() => PatientState.Changed -= StateHasChanged;
+}
+

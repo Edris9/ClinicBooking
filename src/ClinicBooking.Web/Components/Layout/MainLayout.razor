@@ -1,0 +1,67 @@
+﻿@inherits LayoutComponentBase
+
+<MudThemeProvider Theme="_theme" @bind-IsDarkMode="_isDarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+    <MudAppBar Elevation="1" Dense="true">
+        <MudIconButton Icon="@Icons.Material.Filled.Menu"
+                       Color="Color.Inherit"
+                       Edge="Edge.Start"
+                       OnClick="ToggleDrawer" />
+        <MudText Typo="Typo.h6">ClinicBooking</MudText>
+        <MudSpacer />
+        <PatientBanner />
+        <MudSpacer />
+        <MudIconButton Icon="@(_isDarkMode ? Icons.Material.Filled.LightMode : Icons.Material.Filled.DarkMode)"
+                       Color="Color.Inherit"
+                       OnClick="ToggleTheme"
+                       aria-label="Byt färgtema" />
+    </MudAppBar>
+
+    <MudDrawer @bind-Open="_drawerOpen" Elevation="1" ClipMode="DrawerClipMode.Always">
+        <MudNavMenu>
+            <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">
+                Översikt
+            </MudNavLink>
+            <MudNavLink Href="/patients" Icon="@Icons.Material.Filled.People">
+                Välj patient
+            </MudNavLink>
+            <MudNavLink Href="/journal" Icon="@Icons.Material.Filled.LocalHospital">
+                Journal
+            </MudNavLink>
+            <MudNavLink Href="/dictations" Icon="@Icons.Material.Filled.RecordVoiceOver">
+                Diktat
+            </MudNavLink>
+            <MudNavLink Href="/compare-dictations" Icon="@Icons.Material.Filled.CompareArrows">
+                Jämför diktat
+            </MudNavLink>
+            <MudNavLink Href="/medicine-overview" Icon="@Icons.Material.Filled.Medication">
+                Medicinöversikt
+            </MudNavLink>
+            <MudNavLink Href="/change-proposals" Icon="@Icons.Material.Filled.Rule">
+                Ändringsförslag
+            </MudNavLink>
+            @if (_aiDictationEnabled)
+            {
+                <MudNavLink Href="/ai-dictation" Icon="@Icons.Material.Filled.AutoAwesome">
+                    AI-diktering
+                </MudNavLink>
+            }
+        </MudNavMenu>
+    </MudDrawer>
+
+    <MudMainContent>
+        <MudContainer MaxWidth="MaxWidth.False" Class="mt-4 px-6">
+            @Body
+        </MudContainer>
+    </MudMainContent>
+</MudLayout>
+
+<div id="blazor-error-ui">
+    An unhandled error has occurred.
+    <a href="" class="reload">Reload</a>
+    <a class="dismiss">🗙</a>
+</div>

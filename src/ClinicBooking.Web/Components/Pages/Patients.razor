@@ -1,0 +1,16 @@
+@page "/patients"
+@using ClinicBooking.Application.Journal.Patients
+@inject NavigationManager Navigation
+
+<PageTitle>Välj patient</PageTitle>
+<MudText Typo="Typo.h4" Class="mb-3">Välj patient</MudText>
+<PatientPicker PatientSelected="OnSelected" />
+
+@code {
+    private Task OnSelected(JournalPatientDetails patient)
+    {
+        Navigation.NavigateTo("/journal");
+        return Task.CompletedTask;
+    }
+}
+

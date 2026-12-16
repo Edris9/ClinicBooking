@@ -1,0 +1,7 @@
+user_id,username,full_name,role,clinic_id,active
+5a5f49f6-4a9d-41a5-9d2e-919d8472c801,dr.astrid.lind,Astrid Lind,Läkare,6e565cf4-0477-496e-bfdc-fe9d53bc532c,true
+b2b43e37-a2b3-4a45-964d-d86dafbad9fb,dr.henrik.dal,Henrik Dal,Psykiater,6e565cf4-0477-496e-bfdc-fe9d53bc532c,true
+8bd053f6-5e3b-47fe-9f95-427415c7fc18,psyk.maja.ek,Maja Ek,Psykolog,6e565cf4-0477-496e-bfdc-fe9d53bc532c,true
+b663ab2a-a270-4f42-8337-5c4aac7924c6,ssk.johan.berg,Johan Berg,Sjuksköterska,6e565cf4-0477-496e-bfdc-fe9d53bc532c,true
+78565b67-9277-4f39-8269-55538a12cdf3,dr.sara.holm,Sara Holm,Distriktsläkare,6e565cf4-0477-496e-bfdc-fe9d53bc532c,true
+3278f69d-1e0b-4086-9139-bb6bd08dce7d,adm.karin.svard,Karin Svärd,Admin,6e565cf4-0477-496e-bfdc-fe9d53bc532c,true

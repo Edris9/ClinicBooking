@@ -236,6 +236,9 @@ _pkginfo.txt
 !?*.[Cc]ache/
 
 # Others
+data/*.db
+data/*.db-shm
+data/*.db-wal
 ClientBin/
 ~$*
 *~
