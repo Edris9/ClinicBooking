@@ -35,9 +35,10 @@ public class JournalModelTests
     [Fact]
     public void ConnectionStringEscapesPasswordAndLimitsDatabases()
     {
+        var password = $"test;{Guid.NewGuid():N}=example";
         var result = new SqlConnectionStringBuilder(
-            JournalSqlConnection.Build("PatientDB_v2", "test;password=not-a-setting", true));
-        Assert.Equal("test;password=not-a-setting", result.Password);
+            JournalSqlConnection.Build("PatientDB_v2", password, true));
+        Assert.Equal(password, result.Password);
         Assert.Equal("localhost,1434", result.DataSource);
         Assert.True(result.TrustServerCertificate);
         Assert.False(new SqlConnectionStringBuilder(
