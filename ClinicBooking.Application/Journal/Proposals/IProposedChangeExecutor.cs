@@ -16,9 +16,3 @@ public interface IPlaceholderResolver
     Task<string> ResolveAsync(Guid patientId, string text, CancellationToken cancellationToken);
 }
 
-public interface ITextStructurer
-{
-    Task<ChangeProposal> ProposeAsync(Guid patientId, string sourceText,
-        CancellationToken cancellationToken);
-}
-

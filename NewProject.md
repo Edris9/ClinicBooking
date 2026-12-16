@@ -17,8 +17,7 @@ BEFINTLIGT SOM SKA BEHÅLLAS
 - Doctor, Patient, Appointment, Department, User och deras endpoints/migrationer.
 - AutoMapper (byt INTE till Mapster), MediatR, JWT i API:t.
 - Befintlig databas (clinicbooking-db-1, port 1433) lämnas orörd.
-- Python-ASR (PS D:\c#\Clean Arc\ClinicBooking> faster-whisper) ändras inte.
-  Den blir en separat tjänst.
+- Hela framtida AI-stacken implementeras i C# med port/adapters och Whisper.net.
 - Utöka befintlig Patient-entitet via migration. Ta inte bort Appointment-kopplingen.
 
 PROJEKTSTRUKTUR (lägg till, ersätt inget)
@@ -133,17 +132,16 @@ ClinicBooking.Medicine (SEPARAT csproj, hit kopplas AI)
   Terminology/ (ICodeSystem, Icd10SeCatalog, AtcCatalog, SnomedLookup från lokal CSV/JSON)
   Safety/ (AllergyChecker, InteractionChecker med regler i data, DuplicateTherapyChecker)
   Ai/Ports/ (ITranscriber, ITextStructurer, IMedicalTermNormalizer, ISummarizer)
-  Ai/Adapters/ (PythonAsrTranscriber, OllamaTextStructurer, FakeTranscriber, FakeTextStructurer)
-  Ai/Prompts/ (versionsmärkta promptfiler)
+  Ai/Adapters/ (WhisperNetTranscriber, FakeTranscriber, FakeTextStructurer)
   DependencyInjection.cs: AddMedicine(config), adapter väljs i konfiguration
-  ("Ai:Transcriber": "Fake" | "PythonAsr"). Börja med Fake.
+  ("Transcription:Provider": "Fake" | "WhisperNet"). Börja med Fake.
 AI-förslag är alltid utkast. Behandlaren granskar och signerar. Spara RawText,
 EditedText, modell och version.
 
 DIKTAT
 Mikrofon via JS interop (getUserMedia + AudioWorklet, enumerateDevices). Ljud strömmas
 via SignalR (DictationHub) till servern, som anropar ITranscriber. Webbläsaren pratar
-aldrig direkt med Python. Ljud sparas inte som standard.
+aldrig direkt med en separat tal-till-text-tjänst. Ljud sparas inte som standard.
 
 README.md I VARJE MAPP (obligatoriskt), mall:
   # <Mappnamn> / ## Syfte / ## Innehåll (fil för fil) / ## Hur den används /
@@ -167,7 +165,7 @@ Fas 6  Patients: lista, "Välj patient", detaljer, skapa/ändra, SelectedPatient
 Fas 7  Journal: alla flikar + tidslinje
 Fas 8  Medicine: terminologi, säkerhet, AI-portar + Fake-adaptrar
 Fas 9  Dictation: mikrofon, SignalR, signering, Compare
-Fas 10 Riktig Python-ASR + Ollama via adaptrar, slutlig README-genomgång
+Fas 10 Riktig Whisper.net-transkribering via adapter, slutlig README-genomgång
 Efter varje fas: bygg, kör tester, uppdatera README, lista ändringar och det som återstår.
 Ändra inget utanför aktuell fas.
 
