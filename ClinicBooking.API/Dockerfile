@@ -8,6 +8,7 @@ COPY ["ClinicBooking.Application/ClinicBooking.Application.csproj", "ClinicBooki
 COPY ["ClinicBooking.Domain/ClinicBooking.Domain.csproj", "ClinicBooking.Domain/"]
 COPY ["ClinicBooking.Infrastructure/ClinicBooking.Infrastructure.csproj", "ClinicBooking.Infrastructure/"]
 COPY ["ClinicBooking.Notifications/ClinicBooking.Notifications.csproj", "ClinicBooking.Notifications/"]
+COPY ["src/ClinicBooking.SharedKernel/ClinicBooking.SharedKernel.csproj", "src/ClinicBooking.SharedKernel/"]
 
 RUN dotnet restore "ClinicBooking.API/ClinicBooking.API.csproj"
 
