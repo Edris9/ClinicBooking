@@ -7,6 +7,7 @@ using ClinicBooking.Application.Journal.Proposals;
 using ClinicBooking.Medicine;
 using ClinicBooking.Web.Features.PatientSelection;
 using ClinicBooking.Web.Features.Journal;
+using ClinicBooking.Web.Features.ChangeProposalIngest;
 using Microsoft.EntityFrameworkCore;
 using JournalClinicDbContext = ClinicBooking.Infrastructure.Journal.ClinicDbContext;
 using ClinicBooking.Web.Components;
@@ -33,6 +34,8 @@ builder.Services.AddJournalApplication();
 builder.Services.AddScoped<ITextStructurer, FakeTextStructurer>();
 builder.Services.AddScoped<SelectedPatientState>();
 builder.Services.AddSingleton<IJournalDescriptorRegistry, JournalDescriptorRegistry>();
+builder.Services.AddHttpClient<IFakeProposalSource, FakeProposalSource>(client =>
+    client.BaseAddress = new Uri("http://127.0.0.1:5036"));
 
 var sqlPassword = new ConfigurationBuilder().AddUserSecrets<Program>(optional: true)
     .Build()["Sql:Password"]
@@ -77,6 +80,7 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 app.UseAntiforgery();
+app.MapChangeProposalIngest();
 
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();

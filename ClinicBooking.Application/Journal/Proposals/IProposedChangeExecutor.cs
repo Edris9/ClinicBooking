@@ -6,7 +6,9 @@ namespace ClinicBooking.Application.Journal.Proposals;
 public interface IProposedChangeExecutor
 {
     Task<Result> ExecuteAsync(
-        ChangeProposal proposal, ProposedChange change, CancellationToken cancellationToken);
+        ChangeProposal proposal, ProposedChange change,
+        IReadOnlyDictionary<string, string?> approvedFields,
+        CancellationToken cancellationToken);
 }
 
 public interface IPlaceholderResolver

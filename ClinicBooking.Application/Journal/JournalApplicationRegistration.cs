@@ -33,6 +33,9 @@ public static class JournalApplicationRegistration
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(TransactionBehavior<,>));
         services.AddScoped<IProposedChangeExecutor, ProposedChangeExecutor>();
         services.AddScoped<IPlaceholderResolver, PlaceholderResolver>();
+        services.AddScoped<IProposalDiffBuilder, ProposalDiffBuilder>();
+        services.AddScoped<IProposalEntityDescriptorRegistry, ProposalEntityDescriptorRegistry>();
+        services.AddScoped<IProposalSource, MediatorProposalSource>();
         AddCrud<JournalPatient>(services);
         AddCrud<Visit>(services);
         AddCrud<Diagnosis>(services);
@@ -53,6 +56,7 @@ public static class JournalApplicationRegistration
         AddUpdate<Procedure>(services);
         AddUpdate<Referral>(services);
         AddUpdate<Document>(services);
+        AddUpdate<JournalEntry>(services);
         AddRead<ChangeProposal>(services);
         return services;
     }
@@ -83,7 +87,7 @@ public static class JournalApplicationRegistration
     }
 
     private static void AddUpdate<TEntity>(IServiceCollection services)
-        where TEntity : ClinicalRecord<TEntity>
+        where TEntity : Entity<Guid>
     {
         services.AddTransient<
             IRequestHandler<UpdateJournalEntityCommand<TEntity>, Result<TEntity>>,

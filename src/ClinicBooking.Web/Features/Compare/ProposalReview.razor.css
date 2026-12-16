@@ -1,0 +1,7 @@
+::deep tr.proposal-changed > td {
+    background-color: rgba(255, 193, 7, 0.14);
+}
+
+::deep tr.proposal-changed > td:last-child {
+    border-left: 2px solid #ed6c02;
+}

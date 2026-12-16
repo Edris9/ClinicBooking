@@ -475,6 +475,10 @@ public sealed class JournalSeedService(
         {
             added++;
         }
+        if (await SeedConflictProposalAsync(proposalIds, cancellationToken))
+        {
+            added++;
+        }
         result.AddAdjustment("Synthetic unsigned dictations and draft proposals added for review testing.", added);
         await clinicDb.SaveChangesAsync(cancellationToken);
     }
@@ -547,6 +551,45 @@ public sealed class JournalSeedService(
             }, 1m, "Påhittat diktatutkast").Value!;
         Ensure(proposal.AddItem(diagnosis).IsSuccess, "change_proposals", "linnea-diagnosis");
         Ensure(proposal.AddItem(dictation).IsSuccess, "change_proposals", "linnea-dictation");
+        await clinicDb.ChangeProposals.AddAsync(proposal, cancellationToken);
+        return true;
+    }
+
+    private async Task<bool> SeedConflictProposalAsync(
+        HashSet<Guid> existing, CancellationToken cancellationToken)
+    {
+        var proposalId = ParseId("seed:change-proposal:conflict");
+        if (existing.Contains(proposalId))
+        {
+            return false;
+        }
+
+        var patientId = Guid.Parse("a6f630e2-96d5-4f3e-818e-f21711bb6289");
+        var proposal = ChangeProposal.Create(proposalId, patientId, ChangeProposalSource.Manual,
+            new DateTimeOffset(2025, 3, 3, 10, 0, 0, TimeSpan.Zero), "seed-import", true).Value!;
+        var change = ProposedChange.Create(ParseId("seed:change-proposal:conflict:diagnosis"),
+            JournalEntityNames.Diagnosis, ProposedChangeOperation.Replace,
+            Guid.Parse("1c015968-a6ec-40ff-99b3-8bacb0accee0"),
+            new Dictionary<string, string?>
+            {
+                [ProposalFieldNames.VisitId] = "dfdaf553-8b12-4092-bb6e-a8b1c894d295",
+                [ProposalFieldNames.Code] = "I10.9",
+                [ProposalFieldNames.Description] = "Essentiell hypertoni, uppdaterad",
+                [ProposalFieldNames.Status] = DiagnosisStatus.Active.ToString(),
+                [ProposalFieldNames.OnsetDate] = "2021-06-20",
+                [ProposalFieldNames.Notes] = "Känd hypertoni sedan flera år"
+            }, 0.9m, "Testförslag med medveten konflikt").Value!;
+        change.CaptureBaseline(new Dictionary<string, string?>
+        {
+            [ProposalFieldNames.VisitId] = "dfdaf553-8b12-4092-bb6e-a8b1c894d295",
+            [ProposalFieldNames.Code] = "I10.9",
+            [ProposalFieldNames.Description] = "Essentiell hypertoni - äldre journalversion",
+            [ProposalFieldNames.Status] = DiagnosisStatus.Active.ToString(),
+            [ProposalFieldNames.OnsetDate] = "2021-06-20",
+            [ProposalFieldNames.EndDate] = null,
+            [ProposalFieldNames.Notes] = "Känd hypertoni sedan flera år"
+        });
+        Ensure(proposal.AddItem(change).IsSuccess, "change_proposals", "conflict");
         await clinicDb.ChangeProposals.AddAsync(proposal, cancellationToken);
         return true;
     }

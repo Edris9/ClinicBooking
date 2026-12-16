@@ -7,6 +7,7 @@ public enum ChangeProposalSource
 {
     Manual,
     Ai,
+    Fake,
     Import
 }
 
@@ -105,6 +106,12 @@ public sealed class ChangeProposal : Entity<Guid>
 
 public sealed class ProposedChange : Entity<Guid>
 {
+    private sealed record StoredFields(
+        IReadOnlyDictionary<string, string?> Proposed,
+        IReadOnlyDictionary<string, string?>? ExpectedOld = null,
+        IReadOnlyList<string>? AcceptedFields = null,
+        IReadOnlyList<string>? RejectedFields = null);
+
     private ProposedChange(Guid id, string targetEntity, ProposedChangeOperation operation,
         Guid? targetId, string fieldsJson, decimal? confidence, string? sourceText)
     {
@@ -127,9 +134,13 @@ public sealed class ProposedChange : Entity<Guid>
     public string? SourceText { get; private set; }
     public ChangeProposal? Proposal { get; private set; }
     public Guid? ChangeProposalId { get; private set; }
-    public IReadOnlyDictionary<string, string?> Fields =>
-        JsonSerializer.Deserialize<Dictionary<string, string?>>(FieldsJson)
-        ?? new Dictionary<string, string?>();
+    public IReadOnlyDictionary<string, string?> Fields => ReadStoredFields().Proposed;
+    public IReadOnlyDictionary<string, string?> ExpectedOldValues =>
+        ReadStoredFields().ExpectedOld ?? new Dictionary<string, string?>();
+    public IReadOnlySet<string> AcceptedFields =>
+        (ReadStoredFields().AcceptedFields ?? []).ToHashSet(StringComparer.Ordinal);
+    public IReadOnlySet<string> RejectedFields =>
+        (ReadStoredFields().RejectedFields ?? []).ToHashSet(StringComparer.Ordinal);
 
     public static Result<ProposedChange> Create(Guid id, string? targetEntity,
         ProposedChangeOperation operation, Guid? targetId,
@@ -146,7 +157,60 @@ public sealed class ProposedChange : Entity<Guid>
 
         return Result<ProposedChange>.Success(new ProposedChange(
             id, targetEntity.Trim(), operation, targetId,
-            JsonSerializer.Serialize(fields), confidence, sourceText));
+            JsonSerializer.Serialize(new StoredFields(
+                new Dictionary<string, string?>(fields))), confidence, sourceText));
+    }
+
+    public Result CaptureBaseline(IReadOnlyDictionary<string, string?> values)
+    {
+        if (ExpectedOldValues.Count != 0)
+        {
+            return Result.Failure(new Error("ProposedChange.BaselineExists",
+                "Förslagsradens baslinje är redan sparad."));
+        }
+
+        var stored = ReadStoredFields();
+        FieldsJson = JsonSerializer.Serialize(stored with
+        {
+            ExpectedOld = new Dictionary<string, string?>(values)
+        });
+        return Result.Success();
+    }
+
+    public Result RecordDecisions(
+        IEnumerable<string> acceptedFields, IEnumerable<string> rejectedFields)
+    {
+        var accepted = acceptedFields.Distinct(StringComparer.Ordinal).ToArray();
+        var rejected = rejectedFields.Distinct(StringComparer.Ordinal).ToArray();
+        if (accepted.Intersect(rejected, StringComparer.Ordinal).Any() ||
+            accepted.Union(rejected, StringComparer.Ordinal)
+                .Any(field => !Fields.ContainsKey(field)))
+        {
+            return Result.Failure(new Error("ProposedChange.InvalidDecision",
+                "Förslagsradens fältbeslut är ogiltiga."));
+        }
+
+        var stored = ReadStoredFields();
+        FieldsJson = JsonSerializer.Serialize(stored with
+        {
+            AcceptedFields = accepted,
+            RejectedFields = rejected
+        });
+        return Result.Success();
+    }
+
+    private StoredFields ReadStoredFields()
+    {
+        var document = JsonDocument.Parse(FieldsJson);
+        if (!document.RootElement.TryGetProperty(nameof(StoredFields.Proposed), out _))
+        {
+            return new StoredFields(
+                JsonSerializer.Deserialize<Dictionary<string, string?>>(FieldsJson)
+                ?? new Dictionary<string, string?>());
+        }
+
+        return JsonSerializer.Deserialize<StoredFields>(FieldsJson)
+               ?? new StoredFields(new Dictionary<string, string?>());
     }
 }
 

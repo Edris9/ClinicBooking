@@ -27,4 +27,9 @@
 		<PackageReference Include="bunit" Version="1.*" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<Content Include="..\data\*.csv" Link="data\%(Filename)%(Extension)"
+				 CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
 </Project>

@@ -42,6 +42,12 @@ public sealed class UpdateJournalEntityHandler<TEntity>(
                 "Entiteten kan inte ersättas som historikrad."));
         }
 
+        if (original is JournalEntry { IsSigned: true })
+        {
+            return Result<TEntity>.Failure(new Error("JournalEntry.Signed",
+                "Signerad anteckning kan endast rättas med tillägg."));
+        }
+
         var result = originalRecord.ReplaceWith(replacementRecord);
         if (result.IsFailure)
         {

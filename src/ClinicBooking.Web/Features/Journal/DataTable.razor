@@ -1,6 +1,7 @@
-@typeparam TItem where TItem : Entity<Guid>
+@typeparam TItem
 
-<MudTable T="TItem" Items="Items" Dense="true" Hover="true" Elevation="0" Outlined="true">
+<MudTable T="TItem" Items="Items" Dense="true" Hover="true" Elevation="0" Outlined="true"
+          RowClassFunc="RowClassFunc">
     <HeaderContent>
         @foreach (var column in Columns)
         {
@@ -47,5 +48,6 @@
     [Parameter] public EventCallback<TItem> DeleteRequested { get; set; }
     [Parameter] public bool ShowCrudActions { get; set; } = true;
     [Parameter] public RenderFragment<TItem>? AdditionalActions { get; set; }
+    [Parameter] public Func<TItem, int, string>? RowClassFunc { get; set; }
 }
 

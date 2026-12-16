@@ -1,7 +1,13 @@
+using ClinicBooking.Application.Journal;
+using ClinicBooking.Application.Journal.Common;
+using ClinicBooking.Application.Journal.Patients;
 using ClinicBooking.Domain.Journal;
 using ClinicBooking.Infrastructure.Journal;
+using ClinicBooking.Infrastructure.Journal.Application;
 using ClinicBooking.Infrastructure.Journal.Seed;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Hosting;
 using Moq;
@@ -48,16 +54,25 @@ public sealed class JournalSeedDatabaseFixture : IAsyncLifetime
 
     private static string FindDataDirectory()
     {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null)
+        var startDirectories = new[]
         {
-            var dataDirectory = Path.Combine(directory.FullName, "data");
-            if (File.Exists(Path.Combine(dataDirectory, "patients.csv")))
-            {
-                return dataDirectory;
-            }
+            new DirectoryInfo(AppContext.BaseDirectory),
+            new DirectoryInfo(Directory.GetCurrentDirectory())
+        };
 
-            directory = directory.Parent;
+        foreach (var startDirectory in startDirectories)
+        {
+            var directory = startDirectory;
+            while (directory is not null)
+            {
+                var dataDirectory = Path.Combine(directory.FullName, "data");
+                if (File.Exists(Path.Combine(dataDirectory, "patients.csv")))
+                {
+                    return dataDirectory;
+                }
+
+                directory = directory.Parent;
+            }
         }
 
         throw new DirectoryNotFoundException("Repository data directory was not found.");
@@ -183,7 +198,38 @@ public sealed class JournalSeedIntegrationTests
         Assert.Equal(59, await clinicDb.Measurements.CountAsync());
         Assert.Equal(13, await clinicDb.JournalEntries.CountAsync());
         Assert.Equal(2, await clinicDb.JournalEntries.CountAsync(entry => entry.SignedAt == null));
-        Assert.Equal(2, await clinicDb.ChangeProposals.CountAsync());
+        Assert.Equal(3, await clinicDb.ChangeProposals.CountAsync());
+    }
+
+    [Fact]
+    public async Task PatientSelectorQueryReturnsAllTenSeededPatients()
+    {
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton(_fixture.PatientOptions);
+        services.AddSingleton(_fixture.ClinicOptions);
+        services.AddScoped<PatientDbContext>();
+        services.AddScoped<JournalClinicDbContext>();
+        services.AddScoped<IJournalUserContext, SeedTestUser>();
+        services.AddScoped<IJournalPatientStore, JournalPatientStore>();
+        services.AddScoped(typeof(IRepository<>), typeof(JournalRepository<>));
+        services.AddScoped<IJournalUnitOfWork, JournalUnitOfWork>();
+        services.AddScoped<IPatientAccessAuditWriter, SeedTestAuditWriter>();
+        services.AddJournalApplication();
+        await using var provider = services.BuildServiceProvider(
+            new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
+        await using var scope = provider.CreateAsyncScope();
+        var mediator = scope.ServiceProvider.GetRequiredService<IMediator>();
+
+        var result = await mediator.Send(new ListJournalPatientsQuery(
+            Page: 1, PageSize: 100, IncludeInactive: true));
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(10, result.Value!.TotalCount);
+        Assert.Equal(10, result.Value.Items.Count);
+        Assert.All(result.Value.Items, patient =>
+            Assert.False(string.IsNullOrWhiteSpace(patient.FirstName)));
     }
 
     [Fact]
@@ -196,5 +242,19 @@ public sealed class JournalSeedIntegrationTests
         var seed = new JournalSeedService(patientDb, clinicDb,
             NullLogger<JournalSeedService>.Instance, environment.Object);
         await Assert.ThrowsAsync<InvalidOperationException>(() => seed.SeedAsync(_fixture.DataDirectory));
+    }
+
+    private sealed class SeedTestUser : IJournalUserContext
+    {
+        public bool IsAuthenticated => true;
+        public string UserId => "seed-test";
+        public IReadOnlySet<string> Roles { get; } =
+            new HashSet<string>([JournalRoles.Practitioner, JournalRoles.Admin]);
+    }
+
+    private sealed class SeedTestAuditWriter : IPatientAccessAuditWriter
+    {
+        public Task WriteAsync(Guid patientId, string requestName, AuditOutcome outcome,
+            CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }
