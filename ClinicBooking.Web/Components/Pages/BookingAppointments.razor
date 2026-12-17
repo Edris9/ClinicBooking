@@ -1,0 +1,138 @@
+@page "/booking/appointments"
+@inject IHttpClientFactory ClientFactory
+@inject ISnackbar Snackbar
+
+<PageTitle>Besök</PageTitle>
+<MudText Typo="Typo.h4" Class="mb-4">Besök</MudText>
+<MudGrid>
+    <MudItem xs="12" md="5">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6">@(editingId.HasValue ? "Uppdatera besök" : "Skapa besök")</MudText>
+            <EditForm Model="form" OnValidSubmit="SaveAsync">
+                <MudSelect T="int" Label="Patient" @bind-Value="form.PatientId" Class="mt-3">
+                    @foreach (var patient in patients)
+                    {
+                        <MudSelectItem T="int" Value="@patient.Id">@patient.Name</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudSelect T="int" Label="Läkare" @bind-Value="form.DoctorId" Class="mt-3">
+                    @foreach (var doctor in doctors)
+                    {
+                        <MudSelectItem T="int" Value="@doctor.Id">@doctor.Name</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudDatePicker Label="Datum" @bind-Date="scheduledDate" Class="mt-3" />
+                <MudTimePicker Label="Tid" @bind-Time="scheduledTime" Class="mt-3" />
+                <MudTextField @bind-Value="form.Reason" Label="Anledning" Class="mt-3" />
+                <MudTextField @bind-Value="form.Notes" Label="Anteckningar" Lines="3" Class="mt-3" />
+                <MudButton ButtonType="ButtonType.Submit" Color="Color.Primary"
+                           Variant="Variant.Filled" Class="mt-4">Spara</MudButton>
+            </EditForm>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" md="7">
+        <MudTable Items="appointments.OrderBy(item => item.ScheduledAt)" Hover="true" Dense="true" Loading="loading">
+            <HeaderContent>
+                <MudTh>Datum</MudTh><MudTh>Patient</MudTh><MudTh>Läkare</MudTh><MudTh>Status</MudTh><MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@context.ScheduledAt.ToString("yyyy-MM-dd HH:mm")</MudTd>
+                <MudTd>@PatientName(context.PatientId)</MudTd>
+                <MudTd>@DoctorName(context.DoctorId)</MudTd>
+                <MudTd>@context.Status</MudTd>
+                <MudTd>
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="() => Edit(context)" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Cancel" Color="Color.Warning"
+                                   OnClick="() => CancelAsync(context.Id)" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
+                                   OnClick="() => DeleteAsync(context.Id)" />
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private List<AppointmentDto> appointments = [];
+    private List<PatientDto> patients = [];
+    private List<DoctorDto> doctors = [];
+    private AppointmentDto form = NewAppointment();
+    private DateTime? scheduledDate = DateTime.Today.AddDays(1);
+    private TimeSpan? scheduledTime = new(9, 0, 0);
+    private int? editingId;
+    private bool loading;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        var http = ClientFactory.CreateClient("BookingApi");
+        appointments = await http.GetFromJsonAsync<List<AppointmentDto>>("api/appointments") ?? [];
+        patients = await http.GetFromJsonAsync<List<PatientDto>>("api/patients") ?? [];
+        doctors = await http.GetFromJsonAsync<List<DoctorDto>>("api/doctors") ?? [];
+        loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        form.ScheduledAt = (scheduledDate ?? DateTime.Today).Date + (scheduledTime ?? TimeSpan.Zero);
+        var http = ClientFactory.CreateClient("BookingApi");
+        var response = editingId.HasValue
+            ? await http.PutAsJsonAsync($"api/appointments/{editingId}", form)
+            : await http.PostAsJsonAsync("api/appointments", form);
+        response.EnsureSuccessStatusCode();
+        Reset();
+        Snackbar.Add("Besöket sparades.", Severity.Success);
+        await LoadAsync();
+    }
+
+    private void Edit(AppointmentDto appointment)
+    {
+        editingId = appointment.Id;
+        form = new AppointmentDto
+        {
+            Id = appointment.Id,
+            PatientId = appointment.PatientId,
+            DoctorId = appointment.DoctorId,
+            ScheduledAt = appointment.ScheduledAt,
+            Reason = appointment.Reason,
+            Notes = appointment.Notes,
+            Status = appointment.Status
+        };
+        scheduledDate = appointment.ScheduledAt.Date;
+        scheduledTime = appointment.ScheduledAt.TimeOfDay;
+    }
+
+    private async Task CancelAsync(int id)
+    {
+        (await ClientFactory.CreateClient("BookingApi")
+            .PutAsync($"api/appointments/{id}/cancel", null)).EnsureSuccessStatusCode();
+        Snackbar.Add("Besöket avbokades.", Severity.Success);
+        await LoadAsync();
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        (await ClientFactory.CreateClient("BookingApi")
+            .DeleteAsync($"api/appointments/{id}")).EnsureSuccessStatusCode();
+        Snackbar.Add("Besöket raderades.", Severity.Success);
+        await LoadAsync();
+    }
+
+    private string PatientName(int id) => patients.FirstOrDefault(patient => patient.Id == id)?.Name ?? "Okänd";
+    private string DoctorName(int id) => doctors.FirstOrDefault(doctor => doctor.Id == id)?.Name ?? "Okänd";
+    private void Reset()
+    {
+        editingId = null;
+        form = NewAppointment();
+        scheduledDate = DateTime.Today.AddDays(1);
+        scheduledTime = new TimeSpan(9, 0, 0);
+    }
+    private static AppointmentDto NewAppointment() => new()
+    {
+        Reason = string.Empty,
+        Status = "Booked",
+        ScheduledAt = DateTime.Today.AddDays(1).AddHours(9)
+    };
+}

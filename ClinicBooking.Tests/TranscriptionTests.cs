@@ -1,7 +1,6 @@
-using ClinicBooking.Medicine;
-using ClinicBooking.Medicine.Ai;
-using ClinicBooking.Medicine.Ai.Adapters;
-using ClinicBooking.Medicine.Ai.Ports;
+using ClinicBooking.Ai;
+using ClinicBooking.Ai.Adapters;
+using ClinicBooking.Ai.Ports;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -10,7 +9,7 @@ using Xunit;
 public sealed class TranscriptionTests
 {
     [Fact]
-    public void AddMedicineSelectsFakeProvider()
+    public void AddAiSelectsFakeProvider()
     {
         using var serviceProvider = BuildServices(TranscriptionProviders.Fake);
 
@@ -19,7 +18,7 @@ public sealed class TranscriptionTests
     }
 
     [Fact]
-    public void AddMedicineSelectsWhisperNetProvider()
+    public void AddAiSelectsWhisperNetProvider()
     {
         using var serviceProvider = BuildServices(TranscriptionProviders.WhisperNet);
 
@@ -28,13 +27,13 @@ public sealed class TranscriptionTests
     }
 
     [Fact]
-    public void AddMedicineRejectsUnknownProvider()
+    public void AddAiRejectsUnknownProvider()
     {
         var services = new ServiceCollection();
         var configuration = BuildConfiguration("Unknown");
 
         var exception = Assert.Throws<InvalidOperationException>(
-            () => services.AddMedicine(configuration));
+            () => services.AddAi(configuration));
 
         Assert.Contains("Unknown", exception.Message);
         Assert.Contains(TranscriptionProviders.Fake, exception.Message);
@@ -78,7 +77,7 @@ public sealed class TranscriptionTests
     private static ServiceProvider BuildServices(string provider)
     {
         var services = new ServiceCollection();
-        services.AddMedicine(BuildConfiguration(provider));
+        services.AddAi(BuildConfiguration(provider));
         return services.BuildServiceProvider();
     }
 
