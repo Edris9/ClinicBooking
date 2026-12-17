@@ -6,36 +6,74 @@ behörighetsbedömning enligt patientdatalagen, GDPR och MDR är genomförd.
 
 ## Lösning
 
-- `ClinicBooking.sln` innehåller den befintliga bokningslösningen och de nya journalprojekten.
+`ClinicBooking.sln` innehåller en modular monolith med ett enda ASP.NET-värdprojekt:
+`ClinicBooking.Web`. Bokning, journal, patientadministration, betalning och AI-portar
+körs i samma process men hålls separerade i projekt efter ansvar.
 
 ## Teknik
 
 - .NET 8
 - Blazor Server med Interactive Server
 - MudBlazor
-- Central paketversionering via `Directory.Packages.props`
+- Central paketversionering för projekten under `src`
 - SharedKernel med Result, paginering och gemensamma basklasser
 - Påbörjat domänlager med identitetsvalidering, signering och versionshanterade diagnoser och läkemedel
 
-## Arkitektur
+## Arkitektur och designmönster
 
-- Hela stacken är C#. ASP.NET Core och Clean Architecture ansvarar för hela backend:
-  domän, databas, inloggning, audit, CRUD, tidslinje och affärslogik.
-- Blazor Server med MudBlazor är hela frontend; React används inte.
-- Tal till text integreras senare i C# via Whisper.net och `ITranscriber` i
-  `ClinicBooking.Medicine`. I nuvarande steg finns endast adapterstruktur och
-  en Fake-adapter; ingen modell laddas och ingen transkribering körs.
-- Ingen mikrofon, ljuduppladdning, SignalR eller LLM-anrop ingår i detta steg.
+Projektet använder **Clean Architecture** tillsammans med följande etablerade mönster:
 
-## Starta det påbörjade webbskalet
+- **CQRS/Mediator:** ändringar representeras av commands och läsningar av queries.
+  ASP.NET MVC-controllers och Blazor-komponenter anropar MediatR, inte repositories.
+- **Repository Pattern:** EF Core finns endast i Infrastructure. Domän och Application
+  beror på portgränssnitt.
+- **Ports and Adapters:** `ClinicBooking.Ai` äger AI-portar och utbytbara adaptrar.
+  Fake- och Whisper.net-skal kan bytas utan att ändra Web eller Application.
+- **Unit of Work och pipelines:** journalkommandon delar transaktion-, validerings-,
+  auktoriserings- och auditbeteenden.
+- **Composition Root:** `ClinicBooking.Web/Program.cs` är den enda platsen som
+  kopplar implementationer till DI.
+
+Beroenderiktningen är:
+
+```text
+ClinicBooking.Web
+  ├─> ClinicBooking.Application ─> ClinicBooking.Domain ─> SharedKernel
+  ├─> ClinicBooking.Infrastructure
+  └─> ClinicBooking.Ai
+
+ClinicBooking.Infrastructure ─> Application/Domain
+ClinicBooking.Ai             ─> Domain/SharedKernel
+```
+
+`ClinicBooking.Web` innehåller UI, controllers och DI-sammansättning. De gamla,
+separata API-, WebAssembly- och notifications-hostarna är borttagna. Brevo-anrop
+är nu en Infrastructure-adapter bakom `IEmailService`.
+
+`ClinicBooking.Ai` ligger i repositoryts rot som fristående C#-projekt. AI läser
+endast konfiguration och modellstatus; ingen modell laddas och ingen transkribering
+eller extraktion körs i detta steg.
+
+## Starta den samlade webbappen
 
 ```powershell
 docker start sql_server_container
-dotnet user-secrets set "Sql:Password" "<SQL-lösenord>" --project src\ClinicBooking.Web\ClinicBooking.Web.csproj
+dotnet user-secrets set "Sql:Password" "<SQL-lösenord>" --project ClinicBooking.Web\ClinicBooking.Web.csproj
 dotnet restore ClinicBooking.sln
 dotnet build ClinicBooking.sln
-dotnet run --project src\ClinicBooking.Web\ClinicBooking.Web.csproj
+dotnet run --project ClinicBooking.Web\ClinicBooking.Web.csproj
 ```
+
+CRUD-API:erna och den nya Blazor Server-frontenden finns på
+`http://127.0.0.1:5036`:
+
+- `/api/patients`
+- `/api/doctors`
+- `/api/appointments`
+- `/api/payments`
+
+Varje patient kräver ett befintligt läkare-ID i `responsiblePhysician`. Migrationen
+tilldelar alla befintliga patienter en standardläkare om databasen saknar läkare.
 
 SQL Server ska lyssna på `localhost,1434`. Vid start i Development körs
 migrationer och seed från repositoryts `data\`. Öppna `http://127.0.0.1:5036`.
@@ -44,20 +82,20 @@ Webbappen lyssnar endast lokalt.
 ## Projektstruktur
 
 ```text
-src/
-  ClinicBooking.SharedKernel/
-  ClinicBooking.Web/
-  ClinicBooking.Medicine/
 ClinicBooking.Domain/
+ClinicBooking.SharedKernel/
+ClinicBooking.Web/
 ClinicBooking.Application/
 ClinicBooking.Infrastructure/
-ClinicBooking.API/
+ClinicBooking.Ai/
+  Ports/
+  Adapters/
 tests/
 ```
 
 ## Utvecklingsstatus
 
-Fas 1 innehåller SharedKernel, ett Blazor Server-skal och ett tomt Medicine-projekt.
+Fas 1 innehåller SharedKernel och ett Blazor Server-skal.
 Fas 2 innehåller en separat journalpatient och journalens domänobjekt.
 Fas 3 har separata journaldatabaser, migrationer, seed och audit för skrivningar.
 Fas 4 har journalens Application-pipeline, patientqueries, tidslinje och
@@ -96,5 +134,5 @@ vid seed, medan löpande validering tillkommer i applikationslagret. Audit lagra
 atomärt i respektive databas och loggarnas SQL-trigger hindrar ändring och radering.
 JournalUser lagrar endast användarmetadata, aldrig inloggningsuppgifter.
 Lösenordet hämtas från `Sql:Password`; servercertifikatet betros endast i Development.
-Inställningarna under `src` påverkar bara de nya projekten och ändrar inte den
-befintliga lösningens paketversioner eller varningsnivå.
+Alla C#-projekt ligger i repositoryts rot. Gemensamma bygginställningar finns i
+rotens `Directory.Build.props`.

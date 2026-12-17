@@ -1,0 +1,134 @@
+@page "/booking/patients"
+@inject IHttpClientFactory ClientFactory
+@inject ISnackbar Snackbar
+
+<PageTitle>Patienter</PageTitle>
+<MudText Typo="Typo.h4" Class="mb-4">Patient-CRUD</MudText>
+
+<MudGrid>
+    <MudItem xs="12" md="5">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6">@(editingId.HasValue ? "Uppdatera patient" : "Skapa patient")</MudText>
+            <EditForm Model="form" OnValidSubmit="SaveAsync">
+                <MudTextField @bind-Value="form.Name" Label="Namn" Required="true" Class="mt-3" />
+                <MudTextField @bind-Value="form.Email" Label="E-post" Class="mt-3" />
+                <MudTextField @bind-Value="form.PhoneNumber" Label="Telefon" Class="mt-3" />
+                <MudDatePicker Label="Födelsedatum" @bind-Date="birthDate" Class="mt-3" />
+                <MudSelect T="int" Label="Ansvarig läkare" @bind-Value="form.ResponsiblePhysician"
+                           Required="true" Class="mt-3">
+                    @foreach (var doctor in doctors)
+                    {
+                        <MudSelectItem T="int" Value="@doctor.Id">@doctor.Name</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudStack Row="true" Class="mt-4">
+                    <MudButton ButtonType="ButtonType.Submit" Color="Color.Primary" Variant="Variant.Filled">
+                        Spara
+                    </MudButton>
+                    @if (editingId.HasValue)
+                    {
+                        <MudButton OnClick="CancelEdit">Avbryt</MudButton>
+                    }
+                </MudStack>
+            </EditForm>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" md="7">
+        <MudTable Items="patients" Hover="true" Dense="true" Loading="loading">
+            <HeaderContent>
+                <MudTh>Namn</MudTh><MudTh>Läkare</MudTh><MudTh>Telefon</MudTh><MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@context.Name</MudTd>
+                <MudTd>@(doctors.FirstOrDefault(d => d.Id == context.ResponsiblePhysician)?.Name ?? "Saknas")</MudTd>
+                <MudTd>@context.PhoneNumber</MudTd>
+                <MudTd>
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="() => Edit(context)" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
+                                   OnClick="() => DeleteAsync(context.Id)" />
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private List<PatientDto> patients = [];
+    private List<DoctorDto> doctors = [];
+    private PatientDto form = NewPatient();
+    private DateTime? birthDate = DateTime.Today;
+    private int? editingId;
+    private bool loading;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        var http = ClientFactory.CreateClient("BookingApi");
+        patients = await http.GetFromJsonAsync<List<PatientDto>>("api/patients") ?? [];
+        doctors = await http.GetFromJsonAsync<List<DoctorDto>>("api/doctors") ?? [];
+        loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        if (form.ResponsiblePhysician <= 0)
+        {
+            Snackbar.Add("Välj ansvarig läkare.", Severity.Warning);
+            return;
+        }
+
+        form.DateOfBirth = birthDate?.Date ?? DateTime.Today;
+        var http = ClientFactory.CreateClient("BookingApi");
+        var response = editingId.HasValue
+            ? await http.PutAsJsonAsync($"api/patients/{editingId}", form)
+            : await http.PostAsJsonAsync("api/patients", form);
+        response.EnsureSuccessStatusCode();
+        Snackbar.Add("Patienten sparades.", Severity.Success);
+        CancelEdit();
+        await LoadAsync();
+    }
+
+    private void Edit(PatientDto patient)
+    {
+        editingId = patient.Id;
+        birthDate = patient.DateOfBirth;
+        form = new PatientDto
+        {
+            Id = patient.Id,
+            Name = patient.Name,
+            Email = patient.Email,
+            PhoneNumber = patient.PhoneNumber,
+            DateOfBirth = patient.DateOfBirth,
+            ResponsiblePhysician = patient.ResponsiblePhysician
+        };
+    }
+
+    private void CancelEdit()
+    {
+        editingId = null;
+        birthDate = DateTime.Today;
+        form = NewPatient();
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        var response = await ClientFactory.CreateClient("BookingApi")
+            .DeleteAsync($"api/patients/{id}");
+        response.EnsureSuccessStatusCode();
+        Snackbar.Add("Patienten raderades.", Severity.Success);
+        await LoadAsync();
+    }
+
+    private static PatientDto NewPatient() => new()
+    {
+        Name = string.Empty,
+        Email = string.Empty,
+        PhoneNumber = string.Empty,
+        DateOfBirth = DateTime.Today
+    };
+}

@@ -1,0 +1,118 @@
+@page "/booking/payments"
+@inject IHttpClientFactory ClientFactory
+@inject ISnackbar Snackbar
+
+<PageTitle>Betalningar</PageTitle>
+<MudText Typo="Typo.h4" Class="mb-4">Betalningar</MudText>
+<MudGrid>
+    <MudItem xs="12" md="5">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6">@(editingId.HasValue ? "Uppdatera betalning" : "Skapa betalning")</MudText>
+            <EditForm Model="form" OnValidSubmit="SaveAsync">
+                <MudSelect T="int" Label="Besök" @bind-Value="form.AppointmentId" Class="mt-3">
+                    @foreach (var appointment in appointments)
+                    {
+                        <MudSelectItem T="int" Value="@appointment.Id">
+                            @appointment.ScheduledAt.ToString("yyyy-MM-dd HH:mm") – @AppointmentName(appointment)
+                        </MudSelectItem>
+                    }
+                </MudSelect>
+                <MudNumericField T="decimal" Label="Belopp" @bind-Value="form.Amount" Class="mt-3" />
+                <MudTextField @bind-Value="form.Reason" Label="Anledning" Class="mt-3" />
+                <MudButton ButtonType="ButtonType.Submit" Color="Color.Primary"
+                           Variant="Variant.Filled" Class="mt-4">Spara</MudButton>
+                @if (editingId.HasValue)
+                {
+                    <MudButton OnClick="Reset" Class="mt-4">Avbryt</MudButton>
+                }
+            </EditForm>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" md="7">
+        <MudTable Items="payments" Hover="true" Dense="true" Loading="loading">
+            <HeaderContent>
+                <MudTh>Patient</MudTh><MudTh>Belopp</MudTh><MudTh>Status</MudTh><MudTh></MudTh>
+            </HeaderContent>
+            <RowTemplate>
+                <MudTd>@PaymentPatientName(context.AppointmentId)</MudTd>
+                <MudTd>@context.Amount.ToString("N2") kr</MudTd>
+                <MudTd>@context.Status</MudTd>
+                <MudTd>
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="() => Edit(context)" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
+                                   OnClick="() => DeleteAsync(context.Id)" />
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private List<PaymentDto> payments = [];
+    private List<AppointmentDto> appointments = [];
+    private List<PatientDto> patients = [];
+    private PaymentDto form = NewPayment();
+    private int? editingId;
+    private bool loading;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        var http = ClientFactory.CreateClient("BookingApi");
+        payments = await http.GetFromJsonAsync<List<PaymentDto>>("api/payments") ?? [];
+        appointments = await http.GetFromJsonAsync<List<AppointmentDto>>("api/appointments") ?? [];
+        patients = await http.GetFromJsonAsync<List<PatientDto>>("api/patients") ?? [];
+        loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        var http = ClientFactory.CreateClient("BookingApi");
+        var response = editingId.HasValue
+            ? await http.PutAsJsonAsync($"api/payments/{editingId}", form)
+            : await http.PostAsJsonAsync("api/payments", form);
+        response.EnsureSuccessStatusCode();
+        Reset();
+        Snackbar.Add("Betalningen sparades.", Severity.Success);
+        await LoadAsync();
+    }
+
+    private void Edit(PaymentDto payment)
+    {
+        editingId = payment.Id;
+        form = new PaymentDto
+        {
+            Id = payment.Id,
+            AppointmentId = payment.AppointmentId,
+            Amount = payment.Amount,
+            Reason = payment.Reason
+        };
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        (await ClientFactory.CreateClient("BookingApi")
+            .DeleteAsync($"api/payments/{id}")).EnsureSuccessStatusCode();
+        Snackbar.Add("Betalningen raderades.", Severity.Success);
+        await LoadAsync();
+    }
+
+    private string AppointmentName(AppointmentDto appointment) =>
+        patients.FirstOrDefault(patient => patient.Id == appointment.PatientId)?.Name ?? "Okänd patient";
+
+    private string PaymentPatientName(int appointmentId) =>
+        AppointmentName(appointments.FirstOrDefault(item => item.Id == appointmentId)
+            ?? new AppointmentDto { PatientId = 0 });
+
+    private void Reset()
+    {
+        editingId = null;
+        form = NewPayment();
+    }
+    private static PaymentDto NewPayment() => new()
+    {
+        Reason = string.Empty
+    };
+}

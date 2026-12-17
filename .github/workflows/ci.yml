@@ -55,8 +55,8 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: ./ClinicBooking.API/Dockerfile
+          file: ./ClinicBooking.Web/Dockerfile
           push: true
           tags: |
-            ${{ secrets.DOCKER_USERNAME }}/clinic-booking-api:latest
-            ${{ secrets.DOCKER_USERNAME }}/clinic-booking-api:${{ github.sha }}
+            ${{ secrets.DOCKER_USERNAME }}/clinic-booking-web:latest
+            ${{ secrets.DOCKER_USERNAME }}/clinic-booking-web:${{ github.sha }}

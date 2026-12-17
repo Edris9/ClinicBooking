@@ -1,0 +1,103 @@
+@page "/booking/doctors"
+@inject IHttpClientFactory ClientFactory
+@inject ISnackbar Snackbar
+
+<PageTitle>Läkare</PageTitle>
+<MudText Typo="Typo.h4" Class="mb-4">Läkare</MudText>
+<MudGrid>
+    <MudItem xs="12" md="5">
+        <MudPaper Class="pa-4">
+            <MudText Typo="Typo.h6">@(editingId.HasValue ? "Uppdatera läkare" : "Skapa läkare")</MudText>
+            <EditForm Model="form" OnValidSubmit="SaveAsync">
+                <MudTextField @bind-Value="form.Name" Label="Namn" Required="true" Class="mt-3" />
+                <MudTextField @bind-Value="form.Specialty" Label="Specialitet" Class="mt-3" />
+                <MudTextField @bind-Value="form.Email" Label="E-post" Class="mt-3" />
+                <MudTextField @bind-Value="form.PhoneNumber" Label="Telefon" Class="mt-3" />
+                <MudSelect T="int" Label="Avdelning" @bind-Value="form.DepartmentId" Class="mt-3">
+                    @foreach (var department in departments)
+                    {
+                        <MudSelectItem T="int" Value="@department.Id">@department.Name</MudSelectItem>
+                    }
+                </MudSelect>
+                <MudButton ButtonType="ButtonType.Submit" Color="Color.Primary"
+                           Variant="Variant.Filled" Class="mt-4">Spara</MudButton>
+            </EditForm>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="12" md="7">
+        <MudTable Items="doctors" Dense="true" Hover="true" Loading="loading">
+            <HeaderContent><MudTh>Namn</MudTh><MudTh>Specialitet</MudTh><MudTh>Telefon</MudTh><MudTh></MudTh></HeaderContent>
+            <RowTemplate>
+                <MudTd>@context.Name</MudTd><MudTd>@context.Specialty</MudTd><MudTd>@context.PhoneNumber</MudTd>
+                <MudTd>
+                    <MudIconButton Icon="@Icons.Material.Filled.Edit" OnClick="() => Edit(context)" />
+                    <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error"
+                                   OnClick="() => DeleteAsync(context.Id)" />
+                </MudTd>
+            </RowTemplate>
+        </MudTable>
+    </MudItem>
+</MudGrid>
+
+@code {
+    private List<DoctorDto> doctors = [];
+    private List<DepartmentDto> departments = [];
+    private DoctorDto form = NewDoctor();
+    private int? editingId;
+    private bool loading;
+
+    protected override Task OnInitializedAsync() => LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        loading = true;
+        var http = ClientFactory.CreateClient("BookingApi");
+        doctors = await http.GetFromJsonAsync<List<DoctorDto>>("api/doctors") ?? [];
+        departments = await http.GetFromJsonAsync<List<DepartmentDto>>("api/departments") ?? [];
+        loading = false;
+    }
+
+    private async Task SaveAsync()
+    {
+        var http = ClientFactory.CreateClient("BookingApi");
+        var response = editingId.HasValue
+            ? await http.PutAsJsonAsync($"api/doctors/{editingId}", form)
+            : await http.PostAsJsonAsync("api/doctors", form);
+        response.EnsureSuccessStatusCode();
+        form = NewDoctor();
+        editingId = null;
+        Snackbar.Add("Läkaren sparades.", Severity.Success);
+        await LoadAsync();
+    }
+
+    private void Edit(DoctorDto doctor)
+    {
+        editingId = doctor.Id;
+        form = new DoctorDto
+        {
+            Id = doctor.Id, Name = doctor.Name, Specialty = doctor.Specialty,
+            Email = doctor.Email, PhoneNumber = doctor.PhoneNumber,
+            DepartmentId = doctor.DepartmentId
+        };
+    }
+
+    private async Task DeleteAsync(int id)
+    {
+        (await ClientFactory.CreateClient("BookingApi").DeleteAsync($"api/doctors/{id}"))
+            .EnsureSuccessStatusCode();
+        Snackbar.Add("Läkaren raderades.", Severity.Success);
+        await LoadAsync();
+    }
+
+    private static DoctorDto NewDoctor() => new()
+    {
+        Name = string.Empty, Specialty = string.Empty,
+        Email = string.Empty, PhoneNumber = string.Empty
+    };
+
+    private sealed class DepartmentDto
+    {
+        public int Id { get; init; }
+        public string Name { get; init; } = string.Empty;
+    }
+}

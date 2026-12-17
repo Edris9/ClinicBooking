@@ -19,7 +19,7 @@ public class ClinicDbContext : DbContext
             .HasOne(p => p.ResponsibleDoctor)
             .WithMany()
             .HasForeignKey(p => p.ResponsiblePhysician)
-            .OnDelete(DeleteBehavior.SetNull);
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Payment>(entity =>
         {
