@@ -7,6 +7,8 @@ using ClinicBooking.SharedKernel;
 using FluentValidation;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using ClinicBooking.Application.Patients;
 
 namespace ClinicBooking.Application.Journal;
 
@@ -31,6 +33,7 @@ public static class JournalApplicationRegistration
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(AuthorizationBehavior<,>));
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(JournalValidationBehavior<,>));
         services.AddTransient(typeof(IPipelineBehavior<,>), typeof(TransactionBehavior<,>));
+        services.TryAddScoped<IBookingPatientLookup, MissingBookingPatientLookup>();
         services.AddScoped<IProposedChangeExecutor, ProposedChangeExecutor>();
         services.AddScoped<IPlaceholderResolver, PlaceholderResolver>();
         services.AddScoped<IProposalDiffBuilder, ProposalDiffBuilder>();

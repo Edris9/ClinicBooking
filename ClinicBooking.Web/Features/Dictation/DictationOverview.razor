@@ -1,4 +1,5 @@
 @using ClinicBooking.Application.Journal.Patients
+@using Microsoft.AspNetCore.Components.Forms
 
 <PageTitle>Diktat</PageTitle>
 <MudStack Row="true" AlignItems="AlignItems.Center" Justify="Justify.SpaceBetween" Class="mb-3">
@@ -53,13 +54,27 @@ else
                        Disabled="true">
                 Stoppa samtal
             </MudButton>
+
+            <MudFileUpload T="IBrowserFile" FilesChanged="UploadTestDataAsync">
+                <ActivatorContent>
+                    <MudButton Variant="Variant.Outlined"
+                               Color="Color.Success"
+                               StartIcon="@Icons.Material.Filled.Upload">
+                        ladda upp test data
+                    </MudButton>
+                </ActivatorContent>
+            </MudFileUpload>
+
+
+        </MudStack>
             <MudSpacer />
             <MudSwitch T="bool"
                        Value="IncludeHistory"
                        ValueChanged="HistoryChangedAsync"
                        Label="Hela historiken"
                        Color="Color.Primary" />
-        </MudStack>
+
+
     </MudPaper>
 
     <MudText Typo="Typo.h6" Class="mb-2">Journalöversikt</MudText>
@@ -95,6 +110,16 @@ else
 
 <MudPaper Class="pa-4 mt-4" Outlined="true">
     <MudText Typo="Typo.h6" Class="mb-2">Transkription</MudText>
-    <EmptyState Title="Väntar på samtal"
-                Message="Transkription visas här när ett samtal är anslutet." />
+
+    @if (string.IsNullOrWhiteSpace(_uploadedText))
+    {
+        <EmptyState Title="Väntar på samtal"
+                    Message="Transkription visas här när ett samtal är anslutet." />
+    }
+    else
+    {
+        <MudText Typo="Typo.body1" Style="white-space: pre-wrap;">
+            @_uploadedText
+        </MudText>
+    }
 </MudPaper>

@@ -2,18 +2,22 @@ using MediatR;
 using AutoMapper;
 
 using System;
+using ClinicBooking.Application.Patients;
 
 
 public class CreatePatientHandler : IRequestHandler<CreatePatientCommand, int>
 {
     private readonly IPatientRepository _patientRepository;
     private readonly IDoctorRepository _doctorRepository;
+    private readonly IBookingPatientSync _patientSync;
     public CreatePatientHandler(
         IPatientRepository patientRepository,
-        IDoctorRepository doctorRepository)
+        IDoctorRepository doctorRepository,
+        IBookingPatientSync patientSync)
     {
         _patientRepository = patientRepository;
         _doctorRepository = doctorRepository;
+        _patientSync = patientSync;
     }
     public async Task<int> Handle(CreatePatientCommand command, CancellationToken cancellationToken)
     {
@@ -32,6 +36,7 @@ public class CreatePatientHandler : IRequestHandler<CreatePatientCommand, int>
         };
 
         await _patientRepository.AddAsync(patient);
+        await _patientSync.UpsertFromBookingAsync(patient, cancellationToken);
         return patient.Id;
     }
 }

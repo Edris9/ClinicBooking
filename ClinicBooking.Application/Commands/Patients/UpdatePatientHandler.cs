@@ -2,18 +2,22 @@ using MediatR;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using ClinicBooking.Application.Patients;
 
 public class UpdatePatientHandler : IRequestHandler<UpdatePatientCommand>
 {
     private readonly IPatientRepository _patientRepository;
     private readonly IDoctorRepository _doctorRepository;
+    private readonly IBookingPatientSync _patientSync;
 
     public UpdatePatientHandler(
         IPatientRepository patientRepository,
-        IDoctorRepository doctorRepository)
+        IDoctorRepository doctorRepository,
+        IBookingPatientSync patientSync)
     {
         _patientRepository = patientRepository;
         _doctorRepository = doctorRepository;
+        _patientSync = patientSync;
     }
 
     public async Task Handle(UpdatePatientCommand request, CancellationToken cancellationToken)
@@ -33,6 +37,7 @@ public class UpdatePatientHandler : IRequestHandler<UpdatePatientCommand>
         patient.ResponsiblePhysician = request.ResponsiblePhysician;
 
         await _patientRepository.UpdateAsync(patient);
+        await _patientSync.UpsertFromBookingAsync(patient, cancellationToken);
         
     }
 }

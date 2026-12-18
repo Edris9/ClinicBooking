@@ -74,6 +74,12 @@ CRUD-API:erna och den nya Blazor Server-frontenden finns på
 
 Varje patient kräver ett befintligt läkare-ID i `responsiblePhysician`. Migrationen
 tilldelar alla befintliga patienter en standardläkare om databasen saknar läkare.
+Patient- och journalmodellerna kopplas bestående via `BookingPatientId`.
+`BookingPatientSync` avstämmer data vid start och synkroniserar därefter create,
+update och delete. Journalens gamla patienter importeras till bokningsdatabasen;
+nya bokningspatienter får journalpost. Ansvarig läkare hämtas alltid från den enda
+gemensamma `Doctors`-tabellen. Journalens fysiska auditdatabas är fortsatt separat,
+men båda delarna visar samma logiska patientmängd.
 
 SQL Server ska lyssna på `localhost,1434`. Vid start i Development körs
 migrationer och seed från repositoryts `data\`. Öppna `http://127.0.0.1:5036`.

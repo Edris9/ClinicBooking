@@ -68,6 +68,9 @@ namespace ClinicBooking.Journal.Migrations.Patient
                     b.Property<DateOnly>("BirthDate")
                         .HasColumnType("date");
 
+                    b.Property<int?>("BookingPatientId")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("ClinicId")
                         .HasColumnType("uniqueidentifier");
 
@@ -117,6 +120,10 @@ namespace ClinicBooking.Journal.Migrations.Patient
                         .HasColumnType("rowversion");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BookingPatientId")
+                        .IsUnique()
+                        .HasFilter("[BookingPatientId] IS NOT NULL");
 
                     b.HasIndex("Identifier")
                         .IsUnique();
