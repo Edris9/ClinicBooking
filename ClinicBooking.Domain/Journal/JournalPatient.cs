@@ -26,10 +26,11 @@ public sealed class JournalPatient : Entity<Guid>
     }
 
     public PatientIdentifier Identifier { get; }
-    public string FirstName { get; }
-    public string LastName { get; }
-    public DateOnly BirthDate { get; }
+    public string FirstName { get; private set; }
+    public string LastName { get; private set; }
+    public DateOnly BirthDate { get; private set; }
     public Guid ClinicId { get; }
+    public int? BookingPatientId { get; private set; }
     public bool IsActive { get; private set; }
     public DateTimeOffset CreatedAt { get; }
     public string CreatedBy { get; }
@@ -48,6 +49,51 @@ public sealed class JournalPatient : Entity<Guid>
     public IReadOnlyList<NextOfKin> NextOfKin => _nextOfKin.AsReadOnly();
     public IReadOnlyList<PatientRepresentative> Representatives => _representatives.AsReadOnly();
     public IReadOnlyList<PatientFlag> Flags => _flags.AsReadOnly();
+
+    public Result LinkBookingPatient(int bookingPatientId)
+    {
+        if (bookingPatientId <= 0)
+        {
+            return Result.Failure(new Error(
+                "Patient.InvalidBookingPatient",
+                "Bokningspatientens ID är ogiltigt."));
+        }
+
+        BookingPatientId = bookingPatientId;
+        return Result.Success();
+    }
+
+    public Result UpdateBookingDetails(
+        string? firstName,
+        string? lastName,
+        DateOnly birthDate,
+        PatientContact? contact,
+        PatientCareRelationship? careRelationship,
+        string? userId,
+        DateTimeOffset changedAt)
+    {
+        var validation = ValidateChange(userId, changedAt);
+        if (validation.IsFailure)
+            return validation;
+        if (string.IsNullOrWhiteSpace(firstName) ||
+            string.IsNullOrWhiteSpace(lastName) ||
+            birthDate == default ||
+            contact is null ||
+            careRelationship is null)
+        {
+            return Result.Failure(new Error(
+                "Patient.Invalid",
+                "Patientuppgifterna är ogiltiga."));
+        }
+
+        FirstName = firstName.Trim();
+        LastName = lastName.Trim();
+        BirthDate = birthDate;
+        Contact = contact;
+        CareRelationship = careRelationship;
+        RecordChange(userId!, changedAt);
+        return Result.Success();
+    }
 
     /// <summary>Creates a patient with a caller-provided pseudonym and validated identity.</summary>
     public static Result<JournalPatient> Create(Guid id, PatientIdentifier? identifier, string? firstName,

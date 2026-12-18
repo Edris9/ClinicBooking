@@ -13,6 +13,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
 using MediatR;
+using Moq;
 using Xunit;
 using JournalClinicDbContext = ClinicBooking.Infrastructure.Journal.ClinicDbContext;
 
@@ -29,7 +30,9 @@ public sealed class JournalApplicationTests
         await using var patientDb = new PatientDbContext(_fixture.PatientOptions);
         await using var clinicDb = new JournalClinicDbContext(_fixture.ClinicOptions);
         var handler = new ListJournalPatientsHandler(
-            new JournalPatientStore(patientDb), CreateMapper());
+            new JournalPatientStore(patientDb),
+            Mock.Of<ClinicBooking.Application.Patients.IBookingPatientLookup>(),
+            CreateMapper());
 
         var active = await handler.Handle(new ListJournalPatientsQuery(PageSize: 20), default);
         Assert.True(active.IsSuccess);
@@ -51,7 +54,9 @@ public sealed class JournalApplicationTests
         await using var patientDb = new PatientDbContext(_fixture.PatientOptions);
         await using var clinicDb = new JournalClinicDbContext(_fixture.ClinicOptions);
         var handler = new ListJournalPatientsHandler(
-            new JournalPatientStore(patientDb), CreateMapper());
+            new JournalPatientStore(patientDb),
+            Mock.Of<ClinicBooking.Application.Patients.IBookingPatientLookup>(),
+            CreateMapper());
 
         var result = await handler.Handle(new ListJournalPatientsQuery(Page: 2, PageSize: 4), default);
 

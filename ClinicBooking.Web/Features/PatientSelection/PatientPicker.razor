@@ -42,6 +42,12 @@ else
                     <div>
                         <MudText>@patient.FirstName @patient.LastName</MudText>
                         <MudText Typo="Typo.caption">@patient.MaskedIdentifier</MudText>
+                        @if (!string.IsNullOrWhiteSpace(patient.ResponsiblePhysicianName))
+                        {
+                            <MudText Typo="Typo.caption">
+                                Ansvarig läkare: @patient.ResponsiblePhysicianName
+                            </MudText>
+                        }
                     </div>
                     @if (!patient.IsActive)
                     {

@@ -1,5 +1,6 @@
 using Moq;
 using Xunit;
+using ClinicBooking.Application.Patients;
 
 public sealed class BookingBackendIntegrationTests
 {
@@ -14,9 +15,11 @@ public sealed class BookingBackendIntegrationTests
         var doctorRepository = new Mock<IDoctorRepository>();
         doctorRepository.Setup(instance => instance.GetByIdAsync(42))
             .ReturnsAsync(new Doctor { Id = 42 });
+        var sync = new Mock<IBookingPatientSync>();
         var handler = new CreatePatientHandler(
             repository.Object,
-            doctorRepository.Object);
+            doctorRepository.Object,
+            sync.Object);
         var command = new CreatePatientCommand
         {
             Name = "Test Patient",
@@ -30,6 +33,11 @@ public sealed class BookingBackendIntegrationTests
 
         Assert.NotNull(savedPatient);
         Assert.Equal(42, savedPatient.ResponsiblePhysician);
+        sync.Verify(
+            instance => instance.UpsertFromBookingAsync(
+                savedPatient,
+                It.IsAny<CancellationToken>()),
+            Times.Once);
         repository.Verify(
             instance => instance.AddAsync(It.IsAny<Patient>()),
             Times.Once);
@@ -44,7 +52,8 @@ public sealed class BookingBackendIntegrationTests
             .ReturnsAsync((Doctor?)null);
         var handler = new CreatePatientHandler(
             repository.Object,
-            doctorRepository.Object);
+            doctorRepository.Object,
+            Mock.Of<IBookingPatientSync>());
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
             handler.Handle(new CreatePatientCommand

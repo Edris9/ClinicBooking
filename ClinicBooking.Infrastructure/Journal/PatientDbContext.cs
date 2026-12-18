@@ -33,6 +33,8 @@ public sealed class PatientDbContext(DbContextOptions<PatientDbContext> options)
         patient.Property(p => p.IsActive);
         patient.Property(p => p.IsTestIdentity);
         patient.Property(p => p.ClinicId);
+        patient.Property(p => p.BookingPatientId);
+        patient.HasIndex(p => p.BookingPatientId).IsUnique();
 
         patient.OwnsOne(p => p.Contact, contact =>
         {

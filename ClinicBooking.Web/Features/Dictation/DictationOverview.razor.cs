@@ -6,6 +6,7 @@ using ClinicBooking.Web.Features.Journal;
 using ClinicBooking.Web.Features.PatientSelection;
 using MediatR;
 using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Forms;
 
 namespace ClinicBooking.Web.Features.Dictation;
 
@@ -15,7 +16,7 @@ public sealed partial class DictationOverview : ComponentBase, IDisposable
     [Inject] public SelectedPatientState PatientState { get; set; } = null!;
     [Inject] public IMediator Mediator { get; set; } = null!;
     [Inject] public IConversationSession ConversationSession { get; set; } = null!;
-
+    private string? _uploadedText;
     private bool ShowPatientPicker { get; set; }
     private bool IncludeHistory { get; set; }
     private string? Error { get; set; }
@@ -71,6 +72,19 @@ public sealed partial class DictationOverview : ComponentBase, IDisposable
     {
         IncludeHistory = value;
         return Task.CompletedTask;
+    }
+
+    private async Task UploadTestDataAsync(IBrowserFile file)
+    {
+        if (file is null)
+            return;
+
+        long maxFileSize = 1024 * 1024 * 5; // 5 MB
+        using var stream = file.OpenReadStream(maxFileSize);
+        using var reader = new StreamReader(stream);
+
+        // Sparar texten i variabeln så att UI:t uppdateras automatiskt
+        _uploadedText = await reader.ReadToEndAsync();
     }
 
     private void ToggleSection(string key)

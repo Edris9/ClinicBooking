@@ -13,6 +13,8 @@ using Microsoft.EntityFrameworkCore;
 using AutoMapper;
 using MediatR;
 using ClinicBooking.Infrastructure.Service;
+using ClinicBooking.Application.Patients;
+using ClinicBooking.Infrastructure.Patients;
 using JournalClinicDbContext = ClinicBooking.Infrastructure.Journal.ClinicDbContext;
 using BookingClinicDbContext = ClinicDbContext;
 using ClinicBooking.Web.Components;
@@ -51,6 +53,8 @@ builder.Services.AddScoped<IDoctorRepository, DoctorRepository>();
 builder.Services.AddScoped<IPatientRepository, PatientRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IPaymentRepository, PaymentRepository>();
+builder.Services.AddScoped<IBookingPatientSync, BookingPatientSync>();
+builder.Services.AddScoped<IBookingPatientLookup, BookingPatientLookup>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddJournalApplication();
 builder.Services.AddAi(builder.Configuration);
@@ -97,8 +101,14 @@ if (app.Environment.IsDevelopment())
     await clinicDb.Database.MigrateAsync();
     var bookingDb = scope.ServiceProvider.GetRequiredService<BookingClinicDbContext>();
     await bookingDb.Database.MigrateAsync();
-    var seedDirectory = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath, "..", "..", "data"));
+    var seedDirectory = Path.GetFullPath(Path.Combine(app.Environment.ContentRootPath,"..", "data"));
     await scope.ServiceProvider.GetRequiredService<JournalSeedService>().SeedAsync(seedDirectory);
+}
+
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    await scope.ServiceProvider.GetRequiredService<IBookingPatientSync>()
+        .ReconcileAsync(CancellationToken.None);
 }
 
 if (!app.Environment.IsDevelopment())

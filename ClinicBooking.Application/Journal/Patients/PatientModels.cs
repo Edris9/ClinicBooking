@@ -10,7 +10,10 @@ public sealed record JournalPatientSummary(
     string LastName,
     string MaskedIdentifier,
     bool IsActive,
-    Guid ClinicId);
+    Guid ClinicId,
+    int? BookingPatientId = null,
+    int ResponsiblePhysician = 0,
+    string? ResponsiblePhysicianName = null);
 
 public sealed record JournalPatientDetails(
     Guid Id,
@@ -20,7 +23,10 @@ public sealed record JournalPatientDetails(
     DateOnly BirthDate,
     bool IsActive,
     bool IsTestIdentity,
-    Guid ClinicId);
+    Guid ClinicId,
+    int? BookingPatientId = null,
+    int ResponsiblePhysician = 0,
+    string? ResponsiblePhysicianName = null);
 
 [RequiresRole(JournalRoles.Practitioner, JournalRoles.Admin)]
 public sealed record ListJournalPatientsQuery(
@@ -56,12 +62,14 @@ public sealed class JournalPatientMappingProfile : AutoMapper.Profile
         CreateMap<JournalPatient, JournalPatientSummary>()
             .ConstructUsing(source => new JournalPatientSummary(
                 source.Id, source.FirstName, source.LastName,
-                PatientPresentation.Mask(source.Identifier), source.IsActive, source.ClinicId));
+                PatientPresentation.Mask(source.Identifier), source.IsActive, source.ClinicId,
+                source.BookingPatientId, 0, null));
         CreateMap<JournalPatient, JournalPatientDetails>()
             .ConstructUsing(source => new JournalPatientDetails(
                 source.Id, source.FirstName, source.LastName,
                 PatientPresentation.Mask(source.Identifier), source.BirthDate,
-                source.IsActive, source.IsTestIdentity, source.ClinicId));
+                source.IsActive, source.IsTestIdentity, source.ClinicId,
+                source.BookingPatientId, 0, null));
     }
 }
 
