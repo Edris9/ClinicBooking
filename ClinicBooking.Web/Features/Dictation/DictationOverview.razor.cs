@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using ClinicBooking.Application.Journal.Patients;
 using ClinicBooking.Application.Journal.Records;
 using ClinicBooking.Domain.Journal;
@@ -16,7 +17,11 @@ public sealed partial class DictationOverview : ComponentBase, IDisposable
     [Inject] public SelectedPatientState PatientState { get; set; } = null!;
     [Inject] public IMediator Mediator { get; set; } = null!;
     [Inject] public IConversationSession ConversationSession { get; set; } = null!;
-    private string? _uploadedText;
+    [Inject] public IHttpClientFactory HttpClientFactory { get; set; } = null!;
+    private string? _originalText;
+    private string? _adjustedText;
+    private string? _textAdjustmentError;
+    private bool _isAdjustingText;
     private bool ShowPatientPicker { get; set; }
     private bool IncludeHistory { get; set; }
     private string? Error { get; set; }
@@ -83,8 +88,48 @@ public sealed partial class DictationOverview : ComponentBase, IDisposable
         using var stream = file.OpenReadStream(maxFileSize);
         using var reader = new StreamReader(stream);
 
-        // Sparar texten i variabeln så att UI:t uppdateras automatiskt
-        _uploadedText = await reader.ReadToEndAsync();
+        _originalText = await reader.ReadToEndAsync();
+        _adjustedText = _originalText;
+        _textAdjustmentError = null;
+        _isAdjustingText = true;
+        await InvokeAsync(StateHasChanged);
+
+        try
+        {
+            using var response = await HttpClientFactory
+                .CreateClient("BookingApi")
+                .PostAsJsonAsync("/api/text/adjust", _originalText);
+            response.EnsureSuccessStatusCode();
+
+            using var jsonDoc = await System.Text.Json.JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync());
+            var root = jsonDoc.RootElement;
+            var content = root.TryGetProperty("text", out var textElement)
+                ? textElement.GetString()
+                : null;
+            if (string.IsNullOrWhiteSpace(content))
+                throw new InvalidOperationException("Tomt svar från modellen.");
+            _adjustedText = content.Trim();
+        }
+        catch (HttpRequestException)
+        {
+            _textAdjustmentError = "Textjusteringen misslyckades. Originaltexten visas.";
+        }
+        catch (TaskCanceledException)
+        {
+            _textAdjustmentError = "Textjusteringen tog för lång tid. Originaltexten visas.";
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            _textAdjustmentError = "Textjusteringen returnerade ett ogiltigt svar. Originaltexten visas.";
+        }
+        catch (InvalidOperationException)
+        {
+            _textAdjustmentError = "Textjusteringen returnerade ingen text. Originaltexten visas.";
+        }
+        finally
+        {
+            _isAdjustingText = false;
+        }
     }
 
     private void ToggleSection(string key)

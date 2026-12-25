@@ -10,5 +10,6 @@
   <ItemGroup>
     <ProjectReference Include="..\ClinicBooking.Domain\ClinicBooking.Domain.csproj" />
     <ProjectReference Include="..\ClinicBooking.SharedKernel\ClinicBooking.SharedKernel.csproj" />
+	<None Update="TextAdjustmentModelSkills.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>
