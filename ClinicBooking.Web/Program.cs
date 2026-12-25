@@ -21,6 +21,7 @@ using ClinicBooking.Web.Components;
 using ClinicBooking.Web;
 using MudBlazor.Services;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
@@ -66,6 +67,11 @@ builder.Services.AddHttpClient<IFakeProposalSource, FakeProposalSource>(client =
 builder.Services.AddHttpClient("BookingApi", client =>
     client.BaseAddress = new Uri("http://127.0.0.1:5036"));
 builder.Services.AddHttpClient<IEmailService, BrevoEmailService>();
+builder.Services.AddHttpClient<TextAdjustService>(c =>
+{
+    c.BaseAddress = new Uri("http://localhost:11434");
+    c.Timeout = TimeSpan.FromMinutes(5);
+});
 
 builder.Services.AddDbContext<BookingClinicDbContext>(options =>
     options.UseSqlServer(
