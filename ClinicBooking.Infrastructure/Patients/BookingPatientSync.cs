@@ -40,7 +40,7 @@ public sealed class BookingPatientSync(
                 Email = "ansvarig@clinic.local",
                 PhoneNumber = "Ej angivet",
                 DepartmentId = department.Id,
-                IsAvailable = true
+                IsAvailable = true 
             };
             bookingDb.Doctors.Add(doctor);
             await bookingDb.SaveChangesAsync(cancellationToken);

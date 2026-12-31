@@ -235,6 +235,11 @@ _pkginfo.txt
 # but keep track of directories ending in .cache
 !?*.[Cc]ache/
 
+# Audio recordings and derived test files
+*.m4a
+*.wav
+*.mp3
+
 # Others
 data/*.db
 data/*.db-shm

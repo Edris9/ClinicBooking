@@ -1,92 +1,79 @@
 using Bunit;
-using ClinicBooking.Application.Journal.Patients;
-using ClinicBooking.Application.Journal.Records;
-using ClinicBooking.Domain.Journal;
-using ClinicBooking.SharedKernel;
-using ClinicBooking.Web.Features.Dictation;
-using ClinicBooking.Web.Features.Journal;
-using ClinicBooking.Web.Features.PatientSelection;
-using MediatR;
+using ClinicBooking.Web.Components.Shared;
+using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
-using Moq;
-using MudBlazor.Services;
+using Microsoft.Extensions.Configuration;
+using Microsoft.JSInterop;
 using Xunit;
 
 public sealed class DictationComponentTests : IDisposable
 {
     private readonly Bunit.TestContext _context = new();
-    private readonly Mock<IMediator> _mediator = new();
-    private readonly Mock<IConversationSession> _conversation = new();
-    private readonly SelectedPatientState _patientState = new();
+    private readonly Bunit.BunitJSModuleInterop _module;
 
     public DictationComponentTests()
     {
         _context.JSInterop.Mode = JSRuntimeMode.Loose;
-        _context.Services.AddMudServices();
-        _context.Services.AddSingleton(_mediator.Object);
-        _context.Services.AddSingleton(_conversation.Object);
-        _context.Services.AddSingleton(_patientState);
-        _context.Services.AddSingleton<IJournalDescriptorRegistry>(
-            new JournalDescriptorRegistry());
+        _context.Services.AddSingleton<IConfiguration>(
+            new ConfigurationBuilder()
+                .AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Stt:ServiceUrl"] = "http://127.0.0.1:5050"
+                })
+                .Build());
+        _module = _context.JSInterop.SetupModule("./js/dictate-button.js");
+        _module.Setup<DictateButton.MicrophoneOption[]>("enumerateInputDevices")
+            .SetResult([]);
+        _module.SetupVoid("startRecording");
     }
 
     [Fact]
-    public void StartConversationIsDisabledWithoutPatient()
+    public async Task DictationTextIsSentToTheBoundField()
     {
-        var cut = _context.RenderComponent<DictationOverview>();
+        string? updatedText = null;
+        _module.Setup<string>("stopAndTranscribe", _ => true)
+            .SetResult("Dikterad text.");
+        _module.Setup<string>("insertText", _ => true)
+            .SetResult("Befintlig text. Dikterad text.");
 
-        var start = cut.FindAll("button")
-            .Single(button => button.TextContent.Contains("Starta samtal"));
+        var cut = _context.RenderComponent<DictateButton>(parameters => parameters
+            .Add(component => component.TargetId, "dictation-text")
+            .Add(component => component.Value, "Befintlig text.")
+            .Add(component => component.ValueChanged,
+                EventCallback.Factory.Create<string?>(
+                    this,
+                    value => updatedText = value)));
 
-        Assert.True(start.HasAttribute("disabled"));
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+
+        Assert.True(
+            updatedText == "Befintlig text. Dikterad text.",
+            $"Bound value: {updatedText ?? "<null>"}; UI: {cut.Markup}");
+        Assert.Contains("Klart", cut.Markup);
+        _module.VerifyInvoke("insertText");
     }
 
     [Fact]
-    public async Task StartConversationIsEnabledForSelectedPatientAndInvokesSession()
+    public async Task UnavailableSttServiceIsShownInTheComponent()
     {
-        var patient = CreatePatient();
-        _patientState.Select(patient);
-        _mediator.Setup(instance => instance.Send(
-                It.IsAny<ListJournalEntitiesQuery<Allergy>>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result<PagedResult<Allergy>>.Success(
-                new PagedResult<Allergy>([], 1, 100, 0)));
-        var cut = _context.RenderComponent<DictationOverview>();
-        var start = cut.FindAll("button")
-            .Single(button => button.TextContent.Contains("Starta samtal"));
+        _module.Setup<string>("stopAndTranscribe", _ => true)
+            .SetException(new JSException(
+                "STT-tjänsten kunde inte nås. Kontrollera att den körs."));
 
-        Assert.False(start.HasAttribute("disabled"));
-        await start.ClickAsync(new MouseEventArgs());
+        var cut = _context.RenderComponent<DictateButton>(parameters => parameters
+            .Add(component => component.TargetId, "dictation-text"));
 
-        _conversation.Verify(
-            instance => instance.StartAsync(patient.Id, It.IsAny<CancellationToken>()),
-            Times.Once);
-    }
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
+        await cut.Find("button").ClickAsync(new MouseEventArgs());
 
-    [Fact]
-    public void SelectedPatientViewDoesNotRenderCrudActions()
-    {
-        _patientState.Select(CreatePatient());
-        _mediator.Setup(instance => instance.Send(
-                It.IsAny<ListJournalEntitiesQuery<Allergy>>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result<PagedResult<Allergy>>.Success(
-                new PagedResult<Allergy>([], 1, 100, 0)));
-
-        var cut = _context.RenderComponent<DictationOverview>();
-        var buttonTexts = cut.FindAll("button")
-            .Select(button => button.TextContent.Trim())
-            .ToArray();
-
-        Assert.DoesNotContain(buttonTexts, text => text is "Ny" or "Ändra" or "Ta bort");
-        Assert.DoesNotContain(cut.FindAll("button"), button =>
-            button.GetAttribute("aria-label") is "Ändra" or "Ta bort");
+        Assert.True(
+            cut.Markup.Contains("STT-tjänsten kunde inte nås", StringComparison.Ordinal),
+            cut.Markup);
+        Assert.Contains("role=\"alert\"", cut.Markup);
     }
 
     public void Dispose() => _context.Dispose();
 
-    private static JournalPatientDetails CreatePatient() =>
-        new(Guid.NewGuid(), "Ada", "Lovelace", "20000101-XXXX",
-            new DateOnly(1990, 1, 1), true, false, Guid.NewGuid());
 }

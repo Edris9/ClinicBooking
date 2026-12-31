@@ -9,7 +9,7 @@ namespace ClinicBooking.Ai.Adapters;
 public sealed class FakeTranscriber(IOptions<TranscriptionOptions> options) : ITranscriber
 {
     /// <summary>The deterministic text returned by this adapter.</summary>
-    public const string TranscribedText = "Patienten mår bättre.";
+    public const string TranscribedText = "Det här är en testtranskription.";
 
     /// <inheritdoc />
     public Task<Result<TranscriptionResult>> TranscribeAsync(

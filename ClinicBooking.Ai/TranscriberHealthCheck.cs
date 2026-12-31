@@ -20,11 +20,11 @@ public sealed class TranscriberHealthCheck(
         var modelExists = TranscriptionModelPath.Exists(configuration.ModelPath);
         var data = new Dictionary<string, object>
         {
-            ["provider"] = configuration.Provider,
+            ["provider"] = configuration.Transcriber,
             ["modelExists"] = modelExists
         };
 
-        var result = configuration.Provider == TranscriptionProviders.WhisperNet && !modelExists
+        var result = configuration.Transcriber == TranscriptionProviders.Whisper && !modelExists
             ? HealthCheckResult.Degraded("Whisper.net-modellen saknas.", data: data)
             : HealthCheckResult.Healthy("Transcribern är konfigurerad.", data);
 

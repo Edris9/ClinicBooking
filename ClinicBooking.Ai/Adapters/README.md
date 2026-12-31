@@ -5,18 +5,20 @@ Implementera AI-portarna med utbytbara C#-adaptrar.
 
 ## Innehåll
 - `FakeTranscriber` returnerar ett deterministiskt testresultat.
-- `WhisperNetTranscriber` är ett skal som verifierar modellens sökväg.
+- `WhisperNetTranscriber` laddar en konfigurerad GGML-modell och transkriberar
+  16 kHz mono WAV med Whisper.net.
 
 ## Hur den används
-`AddAi` väljer adapter via `Transcription:Provider`.
+`AddAi` väljer adapter via `Ai:Transcriber` (`Fake` eller `Whisper`).
+Modellsökvägen och GPU-begäran kommer från `Ai:Whisper:ModelPath` och
+`Ai:Whisper:UseGpu`. CUDA 12 provas före CPU-reserven.
 
 ## Beroenden
-AI-portar, SharedKernel `Result` och konfigurationsoptions.
+AI-portar, SharedKernel `Result`, NAudio och Whisper.net.
 
 ## Designbeslut
-Whisper.net-biblioteket anropas inte och modellen laddas aldrig i detta steg.
-`WhisperNetTranscriber` returnerar `Result.Failure` i stället för att kasta
-för en saknad modell.
+Modellen laddas först när den första transkriberingen startar och återanvänds
+därefter. Saknad modell rapporteras som `Result.Failure`.
 
 ## Status
-Modell och Whisper.net-anrop återstår.
+Whisper.net väljer CUDA 12 före CPU och loggar vilken runtime som laddades.

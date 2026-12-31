@@ -6,9 +6,9 @@ behörighetsbedömning enligt patientdatalagen, GDPR och MDR är genomförd.
 
 ## Lösning
 
-`ClinicBooking.sln` innehåller en modular monolith med ett enda ASP.NET-värdprojekt:
-`ClinicBooking.Web`. Bokning, journal, patientadministration, betalning och AI-portar
-körs i samma process men hålls separerade i projekt efter ansvar.
+`ClinicBooking.sln` innehåller webbappen `ClinicBooking.Web` och den fristående
+ASP.NET Core-tjänsten `ClinicBooking.Stt`. Bokning, journal,
+patientadministration och betalning körs i webbappen; STT körs separat.
 
 ## Teknik
 
@@ -31,12 +31,21 @@ Projektet använder **Clean Architecture** tillsammans med följande etablerade 
   Fake- och Whisper.net-skal kan bytas utan att ändra Web eller Application.
 - **Unit of Work och pipelines:** journalkommandon delar transaktion-, validerings-,
   auktoriserings- och auditbeteenden.
-- **Composition Root:** `ClinicBooking.Web/Program.cs` är den enda platsen som
-  kopplar implementationer till DI.
+- **Composition Root:** `ClinicBooking.Web/Program.cs` och
+  `ClinicBooking.Stt/Program.cs` kopplar varsin värds beroenden till DI.
 
 Beroenderiktningen är:
 
-```text
+```mermaid
+flowchart LR
+    Browser[Webbläsare]
+    STT[ClinicBooking.Stt<br/>127.0.0.1:5050]
+    Web[ClinicBooking.Web<br/>127.0.0.1:5036]
+    DB[(Appens databaser)]
+    Browser -->|Ljudklipp| STT
+    STT -->|Transkriberad text| Browser
+    Browser -->|Redigerad text vid Spara| Web
+    Web --> DB
 ClinicBooking.Web
   ├─> ClinicBooking.Application ─> ClinicBooking.Domain ─> SharedKernel
   ├─> ClinicBooking.Infrastructure
@@ -50,19 +59,29 @@ ClinicBooking.Ai             ─> Domain/SharedKernel
 separata API-, WebAssembly- och notifications-hostarna är borttagna. Brevo-anrop
 är nu en Infrastructure-adapter bakom `IEmailService`.
 
-`ClinicBooking.Ai` ligger i repositoryts rot som fristående C#-projekt. AI läser
-endast konfiguration och modellstatus; ingen modell laddas och ingen transkribering
-eller extraktion körs i detta steg.
+`ClinicBooking.Ai` innehåller de återanvändbara transkriberingsportarna och
+adaptrarna. `ClinicBooking.Stt` är en separat ASP.NET Core minimal API på
+`127.0.0.1:5050`; den har ingen databas och ljudet går aldrig via webbappens
+backend. Fake är standard och Development använder Whisper.net med modellvägen
+`Ai:Whisper:ModelPath`. Modellen laddas en gång och transkriberingar köas.
+Webbläsaren skickar ett helt ljudklipp direkt till STT-tjänsten. Texten visas i
+ett redigerbart fält och sparas först när användaren väljer formulärets vanliga
+Spara.
 
-## Starta den samlade webbappen
+## Starta webbappen och STT tillsammans
 
 ```powershell
 docker start sql_server_container
 dotnet user-secrets set "Sql:Password" "<SQL-lösenord>" --project ClinicBooking.Web\ClinicBooking.Web.csproj
 dotnet restore ClinicBooking.sln
 dotnet build ClinicBooking.sln
-dotnet run --project ClinicBooking.Web\ClinicBooking.Web.csproj
 ```
+
+I VS Code väljer du **ClinicBooking + STT** under **Run and Debug**. Profilen
+bygger lösningen, startar båda projekten och öppnar webbappen på
+`http://127.0.0.1:5036`. Whisper kräver en lokal modell konfigurerad via
+`Ai:Whisper:ModelPath`; STT-tjänstens status visas på
+`http://127.0.0.1:5050/health`.
 
 CRUD-API:erna och den nya Blazor Server-frontenden finns på
 `http://127.0.0.1:5036`:
@@ -96,6 +115,8 @@ ClinicBooking.Infrastructure/
 ClinicBooking.Ai/
   Ports/
   Adapters/
+ClinicBooking.Stt/
+  Middleware/
 tests/
 ```
 
@@ -109,8 +130,8 @@ historiksbaserade commands. Bokningskodens handlers och pipeline är oförändra
 Fas 5 kopplar journalens Webb-UI till Application via MediatR och generisk
 `IRepository<T>`, samt granskningsbara ChangeProposals och standarddescriptors.
 Läsaudit finns i Application-pipelinen. Journalens generiska Web-skal är implementerat;
-inloggning och publikt API återstår.
-AI-integrering är uppskjuten. Standardprovidern är `Fake`.
+inloggning och publikt API återstår. Webbläsardiktering använder den fristående
+STT-tjänsten. Den sparar inte journalutkast; formulärens vanliga Spara-flöde används.
 Webbskalet saknar inloggning och får inte användas med patientdata.
 
 ## Designbeslut
@@ -124,8 +145,9 @@ All journaldata läses och ändras genom en enda väg:
 `UI/annan modul → IMediator (Command/Query) → Handler → IRepository<T>`.
 UI, sidor och andra moduler får inte använda journalens `DbContext` direkt.
 Historikändringar skapar ny rad med `ReplacedById`; signerade diktat rättas via
-Addendum. AI får endast skapa `ChangeProposal`; behandlaren godkänner den med
-ordinarie commands.
+Addendum. AI-analys får endast skapa `ChangeProposal`, som behandlaren godkänner
+med ordinarie commands. STT skapar inga journalposter. Användaren granskar och
+redigerar texten; först formulärets vanliga Spara skickar den via ordinarie command.
 Framtida koppling (nullable JournalPatientId på bokningspatienten).
 Reservnummer behandlas som lokala tolvställiga identiteter utan kontrollsiffra;
 tilldelning återstår. Databasen kontrollerar identitetens unikhet.
@@ -142,3 +164,28 @@ JournalUser lagrar endast användarmetadata, aldrig inloggningsuppgifter.
 Lösenordet hämtas från `Sql:Password`; servercertifikatet betros endast i Development.
 Alla C#-projekt ligger i repositoryts rot. Gemensamma bygginställningar finns i
 rotens `Directory.Build.props`.
+
+## Manuell test av diktering
+
+1. Ställ in `Ai:Whisper:ModelPath` för STT-tjänsten på en lokal Whisper-modell.
+   `ggml-model.bin` är standardrekommendationen; `q5_0` är en mindre reserv.
+2. Starta STT-tjänsten i en terminal:
+
+   ```powershell
+   $env:Ai__Whisper__ModelPath = "D:\models\ggml-model.bin"
+   dotnet run --project ClinicBooking.Stt\ClinicBooking.Stt.csproj
+   ```
+
+3. Starta webbappen i en annan terminal:
+
+   ```powershell
+   dotnet run --project ClinicBooking.Web\ClinicBooking.Web.csproj
+   ```
+
+4. Öppna `http://127.0.0.1:5036/dictations`, tillåt mikrofonen, spela in och
+   stoppa. Granska och ändra texten i fältet. Dikteringsvyn sparar ingenting;
+   på journalformulär går texten till backend först när vanligt Spara används.
+   STT-tjänsten lyssnar på `127.0.0.1:5050` och använder ingen databas.
+
+Mikrofonåtkomst fungerar på `localhost`/`127.0.0.1` utan HTTPS. På andra värdnamn
+kräver webbläsaren en säker kontext.

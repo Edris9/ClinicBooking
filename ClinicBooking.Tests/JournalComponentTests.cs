@@ -5,8 +5,10 @@ using ClinicBooking.Domain.Journal;
 using ClinicBooking.SharedKernel;
 using ClinicBooking.Web.Features.Journal;
 using ClinicBooking.Web.Features.PatientSelection;
+using ClinicBooking.Web.Components.Shared;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Configuration;
 using Moq;
 using MudBlazor.Services;
 using Microsoft.AspNetCore.Components;
@@ -21,6 +23,11 @@ public sealed class JournalComponentTests : IDisposable
     {
         _context.JSInterop.Mode = JSRuntimeMode.Loose;
         _context.Services.AddMudServices();
+        _context.Services.AddSingleton<IConfiguration>(
+            new ConfigurationBuilder().AddInMemoryCollection().Build());
+        _context.JSInterop.SetupModule("./js/dictate-button.js")
+            .Setup<DictateButton.MicrophoneOption[]>("enumerateInputDevices")
+            .SetResult([]);
     }
 
     [Fact]
@@ -50,15 +57,22 @@ public sealed class JournalComponentTests : IDisposable
             .Add(component => component.Saved, EventCallback.Factory.Create<IReadOnlyDictionary<string, string>>(
                 this, values => saved = values)));
 
-        var inputs = cut.FindAll("input");
-        for (var index = 0; index < inputs.Count && index < descriptor.Fields.Count; index++)
+        var inputs = cut.FindAll("input")
+            .Where(input => input.Id.StartsWith("journal-field-", StringComparison.Ordinal))
+            .ToArray();
+        for (var index = 0; index < inputs.Length && index < descriptor.Fields.Count; index++)
         {
-            inputs[index].Change(index == 3 ? "2025-01-01" : $"value-{index}");
+            inputs[index].TriggerEvent(
+                "oninput",
+                new ChangeEventArgs
+                {
+                    Value = index == 3 ? "2025-01-01" : $"value-{index}"
+                });
         }
         await cut.FindAll("button").Single(button => button.TextContent.Contains("Spara"))
             .ClickAsync(new MouseEventArgs());
 
-        Assert.NotNull(saved);
+        Assert.True(saved is not null, cut.Markup);
         Assert.Equal(descriptor.Fields.Count, saved!.Count);
     }
 

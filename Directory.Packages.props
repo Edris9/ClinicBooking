@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup Condition="'$(MSBuildProjectName)' == 'ClinicBooking.Ai' Or '$(MSBuildProjectName)' == 'ClinicBooking.Stt'">
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageVersion Include="NAudio" Version="2.2.1" />
+    <PackageVersion Include="Whisper.net" Version="1.9.6" />
+    <PackageVersion Include="Whisper.net.Runtime.Cuda12" Version="1.9.6" />
+    <PackageVersion Include="Whisper.net.Runtime" Version="1.9.6" />
+  </ItemGroup>
+</Project>

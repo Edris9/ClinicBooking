@@ -1,40 +1,30 @@
-# Dictation
+# Webbläsardiktering
 
 ## Syfte
-
-Ger en skrivskyddad överblick över vald patients journal och en stabil
-startpunkt för ett framtida samtalsflöde.
+Låta användaren spela in ett ljudklipp, transkribera det via den fristående
+STT-tjänsten och själv läsa och redigera texten innan den används.
 
 ## Innehåll
-
-- Patientval via `PatientPicker`
-- Patientöversikt via `PatientBanner`
-- Lazy-laddade journalöversikter för alla registrerade entiteter
-- Tomt gränssnitt för att starta och stoppa samtal samt visa transkription
+- `DictateButton`, en återanvändbar knapp med mikrofonval och synlig status.
+- En liten JavaScript-modul för `getUserMedia`, `MediaRecorder` och direkt HTTP-anrop.
 
 ## Hur den används
-
-Öppna `/dictations`, välj en patient och expandera den journalpost som ska
-läsas. Växla `Hela historiken` för att även läsa historiska poster.
+Placera `DictateButton` intill ett textfält, skicka dess `Value` och
+`ValueChanged`, och ange fältets DOM-id i `TargetId`. STT-adressen läses från
+`Stt:ServiceUrl` i webbappens konfiguration. Sidan `/dictations` visar ett
+fristående exempel. Journalens vanliga textfält har också knappen; de sparas
+fortfarande enbart när användaren väljer formulärets vanliga Spara.
 
 ## Beroenden
-
-- `SelectedPatientState`
-- `IJournalDescriptorRegistry`
-- MediatR-frågor för journaldata
-- MudBlazor
-- `IConversationSession`
+- Webbläsarens `getUserMedia`, `MediaRecorder` och Fetch API.
+- Den lokala `ClinicBooking.Stt`-tjänsten.
+- Blazor JS interop.
 
 ## Designbeslut
-
-Sidan använder endast Queries; den har ingen skrivväg, CRUD-knapp eller
-redigeringsdialog. Journalkomponenterna byggs från samma `EntityDescriptor<T>`
-som vanliga journalvyn, men renderar `DataTable<T>` i skrivskyddat läge.
-Varje sektion hämtas först när den öppnas. Samtalshanteringen ligger bakom
-`IConversationSession`, vars nuvarande implementation avsiktligt bara visar
-meddelandet `Ej kopplat ännu`.
+Ljud skickas direkt från webbläsaren till STT-tjänsten och går aldrig via
+webbappens backend. Komponenten känner inte till patienter, journal eller
+databas. Texten placeras vid markören när fältet har fokus, annars sist.
 
 ## Status
-
-Patient- och journalöversikten är aktiv. Mikrofon, live-transkription,
-SignalR och AI-integration är inte kopplade än.
+Enskilda ljudklipp transkriberas av STT-tjänsten. Inget ljud eller osignerat
+journalutkast sparas automatiskt.

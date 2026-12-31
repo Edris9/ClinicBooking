@@ -8,8 +8,14 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="NAudio" />
+    <PackageReference Include="Whisper.net" />
+    <PackageReference Include="Whisper.net.Runtime.Cuda12" />
+    <PackageReference Include="Whisper.net.Runtime" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\ClinicBooking.Domain\ClinicBooking.Domain.csproj" />
     <ProjectReference Include="..\ClinicBooking.SharedKernel\ClinicBooking.SharedKernel.csproj" />
-	<None Update="TextAdjustmentModelSkills.md" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="TextAdjustmentModelSkills.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

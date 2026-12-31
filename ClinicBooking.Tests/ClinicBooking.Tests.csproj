@@ -15,6 +15,7 @@
 		<ProjectReference Include="..\ClinicBooking.Domain\ClinicBooking.Domain.csproj" />
 		<ProjectReference Include="..\ClinicBooking.Infrastructure\ClinicBooking.Infrastructure.csproj" />
 		<ProjectReference Include="..\ClinicBooking.Ai\ClinicBooking.Ai.csproj" />
+		<ProjectReference Include="..\ClinicBooking.Stt\ClinicBooking.Stt.csproj" />
 		<ProjectReference Include="..\ClinicBooking.Web\ClinicBooking.Web.csproj" />
 	</ItemGroup>
 
@@ -26,6 +27,7 @@
 		<PackageReference Include="Moq" Version="4.*" />
 		<PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="8.*" />
 		<PackageReference Include="bunit" Version="1.*" />
+		<PackageReference Include="Microsoft.AspNetCore.TestHost" Version="8.0.31" />
 	</ItemGroup>
 
 	<ItemGroup>

@@ -7,14 +7,17 @@ Samlar konfiguration och gemensam registrering för tal till text.
 `TranscriptionOptions`, providerkonstanter, modellstatus och health check.
 
 ## Hur den används
-Backend konfigurerar `Transcription` och anropar `AddAi`. Providervalet
-sker vid start; okända provider-värden stoppar starten med ett tydligt fel.
+STT-värden konfigurerar `Ai:Transcriber` (`Fake` eller `Whisper`) och
+`Ai:Whisper:ModelPath` och anropar `AddAi`. Provider-valet sker vid start;
+okända värden stoppar starten med ett tydligt fel.
 
 ## Beroenden
 ASP.NET Core DI, options, configuration och health checks.
 
 ## Designbeslut
-All validering av modellstatus är lokal filsystemkontroll. Ingen modell laddas.
+Modellstatus kontrolleras lokalt. Whisper.net laddar modellen först vid
+transkribering och återanvänder den sedan.
 
 ## Status
-Modell och Whisper.net-anrop återstår.
+Whisper.net med CUDA 12 före CPU-reserv är implementerat. GPU-körning kräver
+CUDA Toolkit 12.4.1+ och Visual C++ 2022 x64 Redistributable på Windows.

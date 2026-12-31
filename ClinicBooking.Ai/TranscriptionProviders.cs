@@ -5,6 +5,6 @@ public static class TranscriptionProviders
 {
     /// <summary>The deterministic test provider.</summary>
     public const string Fake = "Fake";
-    /// <summary>The future managed Whisper.net provider.</summary>
-    public const string WhisperNet = "WhisperNet";
+    /// <summary>The local Whisper.net provider.</summary>
+    public const string Whisper = "Whisper";
 }

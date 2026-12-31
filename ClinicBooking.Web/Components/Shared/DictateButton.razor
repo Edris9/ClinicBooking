@@ -1,0 +1,32 @@
+@implements IAsyncDisposable
+
+<div class="dictate-control">
+    @if (_microphones.Count > 0)
+    {
+        <select class="form-select mb-2"
+                aria-label="Mikrofon"
+                @bind="_selectedMicrophone"
+                disabled="@(_isRecording || _isProcessing)">
+            @foreach (var microphone in _microphones)
+            {
+                <option value="@microphone.DeviceId">@microphone.Label</option>
+            }
+        </select>
+    }
+
+    <button type="button"
+            class="btn btn-outline-primary"
+            disabled="@_isProcessing"
+            @onclick="ToggleRecordingAsync">
+        @(_isRecording ? "Stoppa diktering" : "Diktera")
+    </button>
+
+    @if (!string.IsNullOrWhiteSpace(_status))
+    {
+        <span role="status" aria-live="polite" class="ms-2">@_status</span>
+    }
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <div role="alert" class="text-danger mt-2">@_error</div>
+    }
+</div>
