@@ -1,4 +1,18 @@
 @page "/dictations"
-@using ClinicBooking.Web.Features.Dictation
 
-<DictationOverview />
+<PageTitle>Diktera text</PageTitle>
+<MudText Typo="Typo.h4" Class="mb-3">Diktera text</MudText>
+<MudText Typo="Typo.body2" Class="mb-3">
+    Talet transkriberas av den fristående STT-tjänsten. Läs igenom och ändra texten innan den används.
+</MudText>
+<textarea id="dictation-text"
+          class="form-control mb-3"
+          rows="8"
+          aria-label="Transkription"
+          @bind="_text"
+          @bind:event="oninput"></textarea>
+<DictateButton @bind-Value="_text" TargetId="dictation-text" />
+
+@code {
+    private string? _text;
+}

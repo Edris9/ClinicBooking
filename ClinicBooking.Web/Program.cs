@@ -4,11 +4,10 @@ using ClinicBooking.Infrastructure.Journal;
 using ClinicBooking.Infrastructure.Journal.Seed;
 using ClinicBooking.Infrastructure.Journal.Application;
 using ClinicBooking.Application.Journal.Proposals;
-using ClinicBooking.Ai;
+using ClinicBooking.Stt.Button;
 using ClinicBooking.Web.Features.PatientSelection;
 using ClinicBooking.Web.Features.Journal;
 using ClinicBooking.Web.Features.ChangeProposalIngest;
-using ClinicBooking.Web.Features.Dictation;
 using Microsoft.EntityFrameworkCore;
 using AutoMapper;
 using MediatR;
@@ -21,12 +20,16 @@ using ClinicBooking.Web.Components;
 using ClinicBooking.Web;
 using MudBlazor.Services;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddControllers();
 builder.Services.AddMudServices();
+builder.Services.AddSttClient(
+    builder.Configuration["Stt:ServiceUrl"] ?? "http://127.0.0.1:5050",
+    builder.Configuration["Stt:ApiKey"]);
 builder.WebHost.UseUrls("http://127.0.0.1:5036");
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSingleton(TimeProvider.System);
@@ -57,16 +60,13 @@ builder.Services.AddScoped<IBookingPatientSync, BookingPatientSync>();
 builder.Services.AddScoped<IBookingPatientLookup, BookingPatientLookup>();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddJournalApplication();
-builder.Services.AddAi(builder.Configuration);
 builder.Services.AddScoped<SelectedPatientState>();
-builder.Services.AddScoped<IConversationSession, NoOpConversationSession>();
 builder.Services.AddSingleton<IJournalDescriptorRegistry, JournalDescriptorRegistry>();
 builder.Services.AddHttpClient<IFakeProposalSource, FakeProposalSource>(client =>
     client.BaseAddress = new Uri("http://127.0.0.1:5036"));
 builder.Services.AddHttpClient("BookingApi", client =>
     client.BaseAddress = new Uri("http://127.0.0.1:5036"));
 builder.Services.AddHttpClient<IEmailService, BrevoEmailService>();
-
 builder.Services.AddDbContext<BookingClinicDbContext>(options =>
     options.UseSqlServer(
         builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -124,21 +124,6 @@ app.UseStaticFiles();
 app.UseAntiforgery();
 app.MapChangeProposalIngest();
 app.MapControllers();
-app.MapHealthChecks("/health/transcriber", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
-{
-    Predicate = registration => registration.Name == TranscriberHealthCheck.Name,
-    ResponseWriter = async (context, report) =>
-    {
-        var result = report.Entries[TranscriberHealthCheck.Name];
-        await context.Response.WriteAsJsonAsync(new
-        {
-            status = result.Status.ToString(),
-            provider = result.Data["provider"],
-            modelExists = result.Data["modelExists"]
-        }, context.RequestAborted);
-    }
-});
-
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
