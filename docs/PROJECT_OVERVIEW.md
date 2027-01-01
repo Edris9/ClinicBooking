@@ -12,13 +12,11 @@ Trädet visar källkodens mappar, högst två nivåer.
 .
 ├── .github/ — CI-arbetsflöden.
 │   └── workflows/ — Bygg- och testjobb.
-├── ClinicBooking.Ai/ — AI- och transkriberingsdelar.
-│   ├── Adapters/ — Fake och Whisper.NET.
-│   ├── AdjustingTextModel/ — Hjälpfiler för textjustering.
-│   └── Ports/ — AI-gränssnitt.
-├── ClinicBooking.Stt/ — Fristående STT minimal API, ljud in och text ut.
-│   ├── Middleware/ — Problem Details för förväntade STT-fel.
-│   └── transcribe.http — Manuella requests för hälsa och transkribering.
+├── ClinicBooking.Stt/ — Isolerad tal-till-text-funktion.
+│   ├── Api/ — Minimal API, Fake/Whisper.net, felhantering och transcribe.http.
+│   ├── Button/ — MudBlazor Razor-klassbibliotek och statisk JS-resurs.
+│   ├── Tests/ — STT-, knapp- och arkitekturtester.
+│   └── Samples/ — Minimal fristående MudBlazor-demo.
 ├── ClinicBooking.Application/ — Gammalt bokningsflöde och nytt journalflöde.
 │   ├── Commands/ — Skrivkommandon för främst bokning.
 │   ├── Queries/ — Läsfrågor för bokning.
@@ -40,7 +38,7 @@ Trädet visar källkodens mappar, högst två nivåer.
 │   ├── Features/ — Ny journal, patientval, jämförelse och diktering.
 │   ├── Properties/ — Lokala startinställningar.
 │   └── wwwroot/ — Webbläsarkod och statiska filer.
-├── ClinicBooking.Tests/ — Tester för bokning, journal och diktering.
+├── ClinicBooking.Tests/ — Tester för bokning och journal.
 │   ├── Commands/ — Kommandotester.
 │   └── Payments/ — Betalningstester.
 ├── tests/ — Separata tester för nya journalens domän.
@@ -58,7 +56,7 @@ Trädet visar källkodens mappar, högst två nivåer.
 ```mermaid
 flowchart LR
     Browser[Webbläsare]
-    STT[ClinicBooking.Stt<br/>127.0.0.1:5050]
+    STT[ClinicBooking.Stt.Api<br/>127.0.0.1:5050]
     Web[ClinicBooking.Web<br/>127.0.0.1:5036]
     App[Application / Domain]
     Infra[Infrastructure]
@@ -72,9 +70,10 @@ flowchart LR
 Webbläsaren skickar ljudet direkt till STT; webbappens backend tar aldrig emot
 ljudet. STT har ingen databas och inget direkt beroende på Application, Domain
 eller Infrastructure. Infrastructure tillhandahåller databasimplementationer åt
-Application. Referenser: Web → Application/Infrastructure/Ai/Migrations; STT → Ai;
-Application → Domain; Domain → SharedKernel; Infrastructure → Application/Domain;
-Ai → Domain/SharedKernel; Migrationsprojektet → Infrastructure.
+Application. Referenser: Web → Application/Infrastructure/Migrations/Stt.Button;
+Stt.Api → .NET/Whisper.net/NAudio; Stt.Button → .NET/MudBlazor. Stt.Api har ingen
+ClinicBooking-projektreferens; Application → Domain; Domain → SharedKernel;
+Infrastructure → Application/Domain; Migrationsprojektet → Infrastructure.
 ## 4. Databaser
 
 - `ClinicBookingDb` — äldre bokning, standardanslutning LocalDB. Tabeller:
@@ -104,22 +103,24 @@ sparar ändringen och audit.
   AI-källan är inte en färdig medicinsk LLM.
 - [x] Diktering: webbläsaren skickar ett helt ljudklipp direkt till den fristående
   STT-tjänsten. Texten är redigerbar och sparas inte automatiskt.
-- [x] STT: `/transcribe` och `/health` kör på `127.0.0.1:5050`, oberoende av
+- [x] STT: `/v1/transcribe` och `/health` kör på `127.0.0.1:5050`, oberoende av
   appens databaser.
 - [ ] AI-diktering-sidan `/ai-dictation` är en platshållare och avstängd.
-- [~] LLM-textjustering finns via lokal Ollama, men skapar inte journalförslag.
 - [~] Inloggnings- och registrerings-API finns, men journalens UI skyddas inte.
 
-## 7. AI-delen
+## 7. STT och borttagen text-AI
 
-- Portar: `ITranscriber` för tal och `ITextStructurer` för strukturerade förslag.
-  `ITextStructurer` saknar implementation.
-- Fake-adapter: `FakeTranscriber` returnerar förutbestämd testtext.
-- Riktig adapter: `WhisperNetTranscriber` kör lokal GGML-modell, som inte finns
-  i Git. STT Development väljer Whisper; standardkonfigurationen väljer Fake.
-- `TextAdjustService` anropar lokal Ollama på `11434`, utan AI-port.
-- STT lyssnar på `127.0.0.1:5050`; webbappen tillåts av CORS som
-  `http://127.0.0.1:5036`. Ljud passerar inte appens backend.
+- STT ligger i `ClinicBooking.Stt/Api`, `Button`, `Tests` och `Samples`.
+- Fake är standard. Whisper.net väljs med `Stt:Transcriber=Whisper` och
+  `Stt:Whisper:ModelPath`; ljud behandlas i minnet och texten loggas inte.
+- API:t har valfri `Stt:ApiKey`, konfigurerbar CORS-origin, fil- och
+  längdgränser samt OpenAPI på `/openapi/v1.json`.
+- `ClinicBooking.Ai`, `ITextStructurer`, `TextAdjustService`, Ollama och
+  tillhörande endpoint togs bort efter referenssökning. Inga användningar i
+  journal, bokning eller Jämför diktat/ChangeProposal hittades.
+- `DictationHub`, `NoOpConversationSession`, `IConversationSession` och egna
+  SignalR-delar hittades inte i källkoden. Jämför diktat/ChangeProposal är
+  oförändrat och använder inte den borttagna text-AI-koden.
 
 ## 8. Så startar man allt lokalt
 
@@ -135,13 +136,14 @@ dotnet build ClinicBooking.sln
 Starta båda tjänsterna tillsammans i VS Code genom att välja
 **ClinicBooking + STT** under **Run and Debug**. Profilen bygger lösningen,
 öppnar webbappen på `http://127.0.0.1:5036` och startar STT på port `5050`.
-Whisper kräver en lokal modell via `Ai:Whisper:ModelPath`.
+Whisper kräver en lokal modell via `Stt:Whisper:ModelPath`.
 
 Alternativt kan tjänsterna startas i separata terminaler:
 
 ```powershell
-$env:Ai__Whisper__ModelPath = "D:\models\ggml-model.bin"
-dotnet run --project ClinicBooking.Stt\ClinicBooking.Stt.csproj
+$env:Stt__Transcriber = "Whisper"
+$env:Stt__Whisper__ModelPath = "D:\models\ggml-model.bin"
+dotnet run --project ClinicBooking.Stt\Api\ClinicBooking.Stt.Api.csproj
 ```
 
 ```powershell
@@ -150,7 +152,7 @@ dotnet run --project ClinicBooking.Web\ClinicBooking.Web.csproj
 
 Öppna `http://127.0.0.1:5036`. Appen använder databaserna som vanligt;
 STT-tjänsten gör det inte. Development kör migrationer och CSV-seed i
-webbappen. Whisper kräver en lokal modell via `Ai:Whisper:ModelPath` och
+webbappen. Whisper kräver en lokal modell via `Stt:Whisper:ModelPath` och
 Whisper/CUDA-beroenden; annars välj Fake.
 
 ## 9. Känd skuld och risker
@@ -162,7 +164,7 @@ Whisper/CUDA-beroenden; annars välj Fake.
   behöver samordnas.
 - Inloggning skyddar inte journalen; appen är inte redo för patientdata.
 - Den äldre inloggningskoden behöver säkerhetsgranskas innan den används.
-- AI-diktering är en platshållare; textjustering kräver separat Ollama.
+- AI-diktering är en platshållare; Safari och iOS har inte testats för STT.
 - Whisper-modellen saknas i repot och dess lokala sökväg måste ställas in.
 - Terraform-state-filer är spårade i Git och kan innehålla känslig information.
 - Granska `TestData/` och konfiguration i Git efter personuppgifter och hemligheter.

@@ -7,7 +7,7 @@ behörighetsbedömning enligt patientdatalagen, GDPR och MDR är genomförd.
 ## Lösning
 
 `ClinicBooking.sln` innehåller webbappen `ClinicBooking.Web` och den fristående
-ASP.NET Core-tjänsten `ClinicBooking.Stt`. Bokning, journal,
+STT-tjänsten och klientbiblioteket under `ClinicBooking.Stt/`. Bokning, journal,
 patientadministration och betalning körs i webbappen; STT körs separat.
 
 ## Teknik
@@ -15,7 +15,7 @@ patientadministration och betalning körs i webbappen; STT körs separat.
 - .NET 8
 - Blazor Server med Interactive Server
 - MudBlazor
-- Central paketversionering för projekten under `src`
+- Central paketversionering för STT-projekten
 - SharedKernel med Result, paginering och gemensamma basklasser
 - Påbörjat domänlager med identitetsvalidering, signering och versionshanterade diagnoser och läkemedel
 
@@ -27,46 +27,40 @@ Projektet använder **Clean Architecture** tillsammans med följande etablerade 
   ASP.NET MVC-controllers och Blazor-komponenter anropar MediatR, inte repositories.
 - **Repository Pattern:** EF Core finns endast i Infrastructure. Domän och Application
   beror på portgränssnitt.
-- **Ports and Adapters:** `ClinicBooking.Ai` äger AI-portar och utbytbara adaptrar.
-  Fake- och Whisper.net-skal kan bytas utan att ändra Web eller Application.
+- **Fristående STT:** `ClinicBooking.Stt/Api` äger Fake- och Whisper.net-
+  transkribering. API:t refererar inte ClinicBooking-lager eller databaser.
+  `ClinicBooking.Stt/Button` innehåller den återanvändbara MudBlazor-knappen.
 - **Unit of Work och pipelines:** journalkommandon delar transaktion-, validerings-,
   auktoriserings- och auditbeteenden.
 - **Composition Root:** `ClinicBooking.Web/Program.cs` och
-  `ClinicBooking.Stt/Program.cs` kopplar varsin värds beroenden till DI.
+  `ClinicBooking.Stt/Api/Program.cs` kopplar varsin värds beroenden till DI.
 
 Beroenderiktningen är:
 
 ```mermaid
 flowchart LR
     Browser[Webbläsare]
-    STT[ClinicBooking.Stt<br/>127.0.0.1:5050]
+    STT[ClinicBooking.Stt.Api<br/>127.0.0.1:5050]
     Web[ClinicBooking.Web<br/>127.0.0.1:5036]
     DB[(Appens databaser)]
     Browser -->|Ljudklipp| STT
     STT -->|Transkriberad text| Browser
     Browser -->|Redigerad text vid Spara| Web
     Web --> DB
-ClinicBooking.Web
-  ├─> ClinicBooking.Application ─> ClinicBooking.Domain ─> SharedKernel
-  ├─> ClinicBooking.Infrastructure
-  └─> ClinicBooking.Ai
-
-ClinicBooking.Infrastructure ─> Application/Domain
-ClinicBooking.Ai             ─> Domain/SharedKernel
 ```
 
 `ClinicBooking.Web` innehåller UI, controllers och DI-sammansättning. De gamla,
 separata API-, WebAssembly- och notifications-hostarna är borttagna. Brevo-anrop
 är nu en Infrastructure-adapter bakom `IEmailService`.
 
-`ClinicBooking.Ai` innehåller de återanvändbara transkriberingsportarna och
-adaptrarna. `ClinicBooking.Stt` är en separat ASP.NET Core minimal API på
-`127.0.0.1:5050`; den har ingen databas och ljudet går aldrig via webbappens
-backend. Fake är standard och Development använder Whisper.net med modellvägen
-`Ai:Whisper:ModelPath`. Modellen laddas en gång och transkriberingar köas.
-Webbläsaren skickar ett helt ljudklipp direkt till STT-tjänsten. Texten visas i
-ett redigerbart fält och sparas först när användaren väljer formulärets vanliga
-Spara.
+`ClinicBooking.Stt/Api` är en separat ASP.NET Core-tjänst med
+`POST /v1/transcribe` och `GET /health`; den har ingen databas och ljudet går
+aldrig via webbappens backend. Fake är standard. Whisper.net och sökvägen till
+modellen konfigureras med `Stt:Transcriber=Whisper` och
+`Stt:Whisper:ModelPath`. Ljudet behandlas i minnet och transkriberad text loggas
+inte. Webbläsaren skickar ett ljudklipp direkt till STT-tjänsten. Texten visas
+i det bundna redigerbara fältet och sparas först när användaren väljer
+formulärets vanliga Spara.
 
 ## Starta webbappen och STT tillsammans
 
@@ -80,7 +74,7 @@ dotnet build ClinicBooking.sln
 I VS Code väljer du **ClinicBooking + STT** under **Run and Debug**. Profilen
 bygger lösningen, startar båda projekten och öppnar webbappen på
 `http://127.0.0.1:5036`. Whisper kräver en lokal modell konfigurerad via
-`Ai:Whisper:ModelPath`; STT-tjänstens status visas på
+`Stt:Whisper:ModelPath`; STT-tjänstens status visas på
 `http://127.0.0.1:5050/health`.
 
 CRUD-API:erna och den nya Blazor Server-frontenden finns på
@@ -112,11 +106,11 @@ ClinicBooking.SharedKernel/
 ClinicBooking.Web/
 ClinicBooking.Application/
 ClinicBooking.Infrastructure/
-ClinicBooking.Ai/
-  Ports/
-  Adapters/
 ClinicBooking.Stt/
-  Middleware/
+  Api/
+  Button/
+  Tests/
+  Samples/
 tests/
 ```
 
@@ -167,13 +161,14 @@ rotens `Directory.Build.props`.
 
 ## Manuell test av diktering
 
-1. Ställ in `Ai:Whisper:ModelPath` för STT-tjänsten på en lokal Whisper-modell.
+1. Ställ in `Stt:Whisper:ModelPath` för STT-tjänsten på en lokal Whisper-modell.
    `ggml-model.bin` är standardrekommendationen; `q5_0` är en mindre reserv.
 2. Starta STT-tjänsten i en terminal:
 
    ```powershell
-   $env:Ai__Whisper__ModelPath = "D:\models\ggml-model.bin"
-   dotnet run --project ClinicBooking.Stt\ClinicBooking.Stt.csproj
+   $env:Stt__Transcriber = "Whisper"
+   $env:Stt__Whisper__ModelPath = "D:\models\ggml-model.bin"
+   dotnet run --project ClinicBooking.Stt\Api\ClinicBooking.Stt.Api.csproj
    ```
 
 3. Starta webbappen i en annan terminal:
@@ -189,3 +184,4 @@ rotens `Directory.Build.props`.
 
 Mikrofonåtkomst fungerar på `localhost`/`127.0.0.1` utan HTTPS. På andra värdnamn
 kräver webbläsaren en säker kontext.
+Safari och iOS har inte testats.

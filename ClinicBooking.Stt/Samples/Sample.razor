@@ -1,0 +1,27 @@
+@page "/"
+@rendermode InteractiveServer
+@using ClinicBooking.Web.Components.Shared
+@using MudBlazor
+
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudContainer MaxWidth="MaxWidth.Small" Class="mt-8">
+    <MudText Typo="Typo.h4">Tal till text</MudText>
+    <MudText Typo="Typo.body2" Class="mb-3">
+        Transkribera tal till det bundna textfältet. Granska texten innan den används.
+    </MudText>
+    <textarea id="sample-text"
+              class="form-control mb-3"
+              rows="8"
+              aria-label="Transkription"
+              @bind="_text"
+              @bind:event="oninput"></textarea>
+    <DictateButton @bind-Value="_text" TargetId="sample-text" />
+</MudContainer>
+
+@code {
+    private string? _text;
+}

@@ -14,9 +14,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ClinicBooking.Application\ClinicBooking.Application.csproj" />
-    <ProjectReference Include="..\ClinicBooking.Ai\ClinicBooking.Ai.csproj" />
     <ProjectReference Include="..\ClinicBooking.Infrastructure\ClinicBooking.Infrastructure.csproj" />
     <ProjectReference Include="..\ClinicBooking.Infrastructure\Journal\Migrations\ClinicBooking.Journal.Migrations.csproj" />
+    <ProjectReference Include="..\ClinicBooking.Stt\Button\ClinicBooking.Stt.Button.csproj" />
   </ItemGroup>
 
 </Project>

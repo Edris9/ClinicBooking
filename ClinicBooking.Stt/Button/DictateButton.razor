@@ -1,0 +1,21 @@
+@implements IAsyncDisposable
+@namespace ClinicBooking.Web.Components.Shared
+
+<MudStack Spacing="2" Class="dictate-control">
+    <MudButton ButtonType="ButtonType.Button"
+               Variant="Variant.Outlined"
+               Color="Color.Primary"
+               Disabled="@_isProcessing"
+               OnClick="ToggleRecordingAsync">
+        @(_isRecording ? "Stoppa diktering" : "Diktera")
+    </MudButton>
+
+    @if (!string.IsNullOrWhiteSpace(_status))
+    {
+        <MudText role="status" aria-live="polite">@_status</MudText>
+    }
+    @if (!string.IsNullOrWhiteSpace(_error))
+    {
+        <MudAlert Severity="Severity.Error" role="alert">@_error</MudAlert>
+    }
+</MudStack>

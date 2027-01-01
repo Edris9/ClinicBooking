@@ -7,6 +7,7 @@ Blazor Server-gränssnittet för den lokala journalappen.
 - Components/Pages: routade sidor.
 - Properties: lokala startprofiler.
 - Program.cs: host-, MudBlazor- och Blazor Server-konfiguration.
+- ClinicBooking.Stt.Button: återanvändbar tal-till-text-knapp och statisk JS-resurs.
 - JournalAuditActor.cs: identifierar journalens skrivande användare eller utvecklingsseed.
 - JournalCurrentUser.cs: ger Application lagrets användar-ID och roller.
 - `Program.cs` registrerar journalens MediatR-pipeline, stores, audit och transaktioner.
@@ -18,7 +19,10 @@ Blazor Server-gränssnittet för den lokala journalappen.
 Starta med `dotnet run --project ClinicBooking.Web\ClinicBooking.Web.csproj`.
 
 ## Beroenden
-Refererar Application. MudBlazor används för UI-komponenter.
+Refererar Application, Infrastructure, journalens migrationsprojekt och
+ClinicBooking.Stt.Button. MudBlazor används för UI-komponenter. STT-klienten
+anropar den fristående tjänsten direkt från webbläsaren via
+`AddSttClient(url, apiKey?)`.
 
 ## Designbeslut
 Appen kör InteractiveServer och lyssnar lokalt på 127.0.0.1.
