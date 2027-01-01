@@ -11,13 +11,21 @@
             @foreach (var field in Descriptor.Fields)
             {
                 var key = field.Key;
+                var inputId = $"journal-field-{key}";
                 <MudItem xs="12" md="6">
-                    <MudTextField T="string"
-                                  Label="@field.Label"
-                                  Required="@field.Required"
-                                  Value="@_values[key]"
-                                  ValueChanged="@((string value) => _values[key] = value)"
-                                  Variant="Variant.Outlined" />
+                    <MudStack Spacing="1">
+                        <MudTextField T="string"
+                                      InputId="@inputId"
+                                      Immediate="true"
+                                      Label="@field.Label"
+                                      Required="@field.Required"
+                                      Value="@_values[key]"
+                                      ValueChanged="@((string value) => _values[key] = value)"
+                                      Variant="Variant.Outlined" />
+                        <DictateButton Value="@_values[key]"
+                                       ValueChanged="@((string value) => _values[key] = value)"
+                                       TargetId="@inputId" />
+                    </MudStack>
                 </MudItem>
             }
         </MudGrid>

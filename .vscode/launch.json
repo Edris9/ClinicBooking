@@ -1,0 +1,50 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ClinicBooking.Web",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}\\ClinicBooking.Web\\bin\\Debug\\net8.0\\ClinicBooking.Web.dll",
+      "cwd": "${workspaceFolder}\\ClinicBooking.Web",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://127.0.0.1:5036"
+      },
+      "presentation": {
+        "hidden": true
+      },
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "\\bNow listening on:\\s+(https?://\\S+)"
+      }
+    },
+    {
+      "name": "ClinicBooking.Stt",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}\\ClinicBooking.Stt\\bin\\Debug\\net8.0\\ClinicBooking.Stt.dll",
+      "cwd": "${workspaceFolder}\\ClinicBooking.Stt",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "presentation": {
+        "hidden": true
+      }
+    }
+  ],
+  "compounds": [
+    {
+      "name": "ClinicBooking + STT",
+      "configurations": [
+        "ClinicBooking.Web",
+        "ClinicBooking.Stt"
+      ],
+      "preLaunchTask": "build ClinicBooking.sln",
+      "presentation": {
+        "order": 1
+      },
+      "stopAll": true
+    }
+  ]
+}
